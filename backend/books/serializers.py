@@ -53,3 +53,41 @@ class BookSerializer(serializers.ModelSerializer):
             author.name
             for author in obj.authors.all()
         ]
+
+    def validate_price(self, value):
+
+        if value <= 0:
+            raise serializers.ValidationError(
+                'Giá sách phải lớn hơn 0.'
+            )
+
+        return value
+
+    def validate_stock(self, value):
+
+        if value < 0:
+            raise serializers.ValidationError(
+                'Số lượng tồn kho không được âm.'
+            )
+
+        return value
+
+    def validate_authors(self, value):
+
+        if not value:
+            raise serializers.ValidationError(
+                'Vui lòng chọn ít nhất một tác giả.'
+            )
+
+        return value
+
+    def validate_isbn(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                'ISBN không được để trống.'
+            )
+
+        return value

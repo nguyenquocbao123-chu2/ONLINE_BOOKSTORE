@@ -43,3 +43,26 @@ class IsStaffOrAdmin(BasePermission):
                 or user.role in ['ADMIN', 'STAFF']
             )
         )
+
+class IsCatalogManagerOrReadOnly(BasePermission):
+
+    def has_permission(self, request, view):
+
+        if request.method in SAFE_METHODS:
+            return True
+
+        user = request.user
+
+        if not user or not user.is_authenticated:
+            return False
+
+        if request.method == 'DELETE':
+            return (
+                user.is_superuser
+                or user.role == 'ADMIN'
+            )
+
+        return (
+            user.is_superuser
+            or user.role in ['ADMIN', 'STAFF']
+        )

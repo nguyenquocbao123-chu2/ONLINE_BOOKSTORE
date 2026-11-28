@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api.js";
 import "../App.css";
@@ -575,7 +575,14 @@ function Home() {
                                         {book.category_name}
                                     </span>
 
-                                    <h3>{book.title}</h3>
+                                    <h3>
+                                        <Link
+                                            to={`/books/${book.id}`}
+                                            className="book-title-link"
+                                        >
+                                            {book.title}
+                                        </Link>
+                                    </h3>
 
                                     <p className="book-author-name">
                                         Tác giả: {
@@ -615,6 +622,12 @@ function Home() {
                                             ? "Thêm vào giỏ"
                                             : "Hết hàng"}
                                     </button>
+                                    <Link
+                                        to={`/books/${book.id}`}
+                                        className="book-detail-button"
+                                    >
+                                         Xem chi tiết
+                                    </Link>
 
                                 </div>
 

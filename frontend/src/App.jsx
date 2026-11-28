@@ -16,6 +16,7 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import AdminOrders from "./pages/AdminOrders";
+import BookDetail from "./pages/BookDetail";
 
 import "./App.css";
 
@@ -98,6 +99,7 @@ function App() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/my-orders" element={<MyOrders />} />
+                <Route path="/books/:id" element={<BookDetail />} />
 
                 <Route
                     path="/admin/orders"

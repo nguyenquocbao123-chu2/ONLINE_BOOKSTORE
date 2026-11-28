@@ -1011,3 +1011,353 @@ footer {
     }
 }
 
+/* =========================
+   BOOK DETAIL LINKS
+========================= */
+
+.book-title-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.book-title-link:hover {
+    color: #2563eb;
+}
+
+.book-detail-button {
+    display: block;
+    text-align: center;
+    padding: 10px 15px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.book-detail-button:hover {
+    background: #eff6ff;
+}
+
+/* =========================
+   BOOK DETAIL PAGE
+========================= */
+
+.book-detail-page {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.detail-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.detail-breadcrumb a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.book-detail-container {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: 40px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* Ảnh bìa */
+
+.detail-image-area {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.detail-cover-image {
+    width: 100%;
+    max-width: 340px;
+    height: 450px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.detail-placeholder-cover {
+    width: 100%;
+    max-width: 320px;
+    min-height: 430px;
+    box-sizing: border-box;
+    padding: 35px 25px;
+    background: linear-gradient(
+        145deg,
+        #172554,
+        #2563eb
+    );
+    border-radius: 8px 16px 16px 8px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.detail-placeholder-cover span {
+    font-size: 13px;
+    letter-spacing: 5px;
+}
+
+.detail-placeholder-cover h2 {
+    font-size: 28px;
+    line-height: 1.5;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.detail-placeholder-cover p,
+.detail-placeholder-cover small {
+    color: #dbeafe;
+}
+
+/* Thông tin sản phẩm */
+
+.detail-product-info h1 {
+    font-size: 32px;
+    line-height: 1.4;
+    margin: 15px 0;
+    color: #1e293b;
+}
+
+.detail-author {
+    color: #475569;
+    font-size: 16px;
+}
+
+.detail-isbn {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.detail-price {
+    color: #dc2626;
+    font-size: 36px;
+    font-weight: bold;
+    margin: 25px 0 15px;
+}
+
+/* Số lượng */
+
+.detail-quantity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.detail-quantity label {
+    font-weight: 600;
+}
+
+.detail-quantity-control {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.detail-quantity-control button {
+    width: 42px;
+    height: 42px;
+    background: #f1f5f9;
+    border: none;
+    color: #334155;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.detail-quantity-control button:hover:not(:disabled) {
+    background: #dbeafe;
+}
+
+.detail-quantity-control button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.detail-quantity-control span {
+    min-width: 50px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.detail-total {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.detail-total strong {
+    font-size: 24px;
+    color: #dc2626;
+}
+
+/* Nút mua hàng */
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.detail-add-cart {
+    flex: 1;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.detail-add-cart:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.detail-add-cart:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.detail-view-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 24px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.detail-view-cart:hover {
+    background: #eff6ff;
+}
+
+/* Thông tin chi tiết */
+
+.detail-section {
+    margin-top: 25px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.detail-section h2 {
+    font-size: 22px;
+    margin: 0 0 20px;
+    color: #1e293b;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.detail-spec-table th,
+.detail-spec-table td {
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+.detail-spec-table th {
+    width: 30%;
+    color: #475569;
+    background: #f8fafc;
+    font-weight: 500;
+}
+
+.detail-description {
+    line-height: 1.9;
+    font-size: 16px;
+    color: #475569;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .book-detail-container {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 25px;
+    }
+
+    .detail-cover-image {
+        height: 350px;
+    }
+
+    .detail-placeholder-cover {
+        min-height: 350px;
+        max-width: 260px;
+    }
+
+    .detail-product-info h1 {
+        font-size: 25px;
+    }
+
+    .detail-price {
+        font-size: 28px;
+    }
+
+    .detail-section {
+        padding: 18px;
+    }
+
+    .detail-actions {
+        flex-direction: column;
+    }
+
+    .detail-spec-table th,
+    .detail-spec-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+}
+

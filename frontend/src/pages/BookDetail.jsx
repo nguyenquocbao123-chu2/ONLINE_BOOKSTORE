@@ -1,6 +1,11 @@
 import BookReviews from "../components/BookReviews";
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import {
+    useParams,
+    Link,
+    useNavigate,
+    useLocation
+} from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import "../App.css";
@@ -8,6 +13,7 @@ import "../App.css";
 function BookDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
     const { user } = useAuth();
 
     const [book, setBook] = useState(null);
@@ -61,6 +67,20 @@ function BookDetail() {
         return () => controller.abort();
 
     }, [id]);
+
+    useEffect(() => {
+        if (!loading && book && location.hash === "#reviews") {
+
+            const frame = requestAnimationFrame(() => {
+                document.getElementById("reviews")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+
+            return () => cancelAnimationFrame(frame);
+        }
+    }, [loading, book, location.hash]);
 
     // =========================
     // 2. ĐỊNH DẠNG DỮ LIỆU
@@ -402,6 +422,13 @@ function BookDetail() {
                 </p>
 
             </section>
+
+            {/* ĐÁNH GIÁ SẢN PHẨM */}
+
+            <BookReviews
+                key={`${book.id}-${user?.id ?? "guest"}`}
+                bookId={book.id}
+            />
 
             <Link
                 to="/"

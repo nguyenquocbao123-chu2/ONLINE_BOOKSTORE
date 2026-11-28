@@ -93,10 +93,38 @@ function MyOrders() {
 
                             {order.items.map((item) => (
                                 <div className="order-item" key={item.id}>
-                                    <span>
-                                        {item.book_title} x {item.quantity}
-                                    </span>
-                                    <span>
+                                    <div className="order-product-info">
+                                        <Link
+                                            to={`/books/${item.book}`}
+                                            className="order-product-title"
+                                        >
+                                            {item.book_title}
+                                        </Link>
+
+                                        <p className="order-product-quantity">
+                                            Số lượng: {item.quantity}
+                                        </p>
+
+                                        <div className="order-product-actions">
+                                            <Link
+                                                to={`/books/${item.book}`}
+                                                className="order-view-detail"
+                                            >
+                                                Xem chi tiết
+                                            </Link>
+
+                                            {order.status === "COMPLETED" && (
+                                                <Link
+                                                    to={`/books/${item.book}#reviews`}
+                                                    className="order-review-button"
+                                                >
+                                                    ★ Đánh giá sản phẩm
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <span className="order-product-price">
                                         {Number(item.subtotal).toLocaleString("vi-VN")} đ
                                     </span>
                                 </div>

@@ -287,7 +287,10 @@ function BookReviews({ bookId }) {
     // =========================
 
     return (
-        <section className="detail-section review-section">
+        <section
+            id="reviews"
+            className="detail-section review-section"
+        >
 
             <h2>Đánh giá sản phẩm</h2>
 

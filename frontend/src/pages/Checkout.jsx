@@ -34,6 +34,8 @@ function Checkout() {
 
     const [note, setNote] = useState("");
 
+    const [paymentMethod, setPaymentMethod] = useState("COD");
+
     const [loading, setLoading] = useState(false);
 
     const [fetching, setFetching] = useState(true);
@@ -205,7 +207,8 @@ function Checkout() {
             const orderData = {
                 shipping_address: shippingAddress.trim(),
                 phone: phone.trim(),
-                note: note.trim()
+                note: note.trim(),
+                payment_method: paymentMethod
             };
 
             let response;
@@ -234,14 +237,23 @@ function Checkout() {
 
             }
 
-            alert(
-                response.data.message ||
-                "Đặt hàng thành công!"
-            );
+            const order = response.data.order;
 
-            navigate("/my-orders", {
-                replace: true
-            });
+            if (paymentMethod === "COD") {
+
+                alert("Đặt hàng thành công!");
+
+                navigate("/my-orders", {
+                    replace: true
+                });
+
+            } else {
+
+                navigate(`/payment/${order.id}`, {
+                    replace: true
+                });
+
+            }
 
         } catch (err) {
 
@@ -439,10 +451,74 @@ function Checkout() {
                             maxLength={1000}
                         />
 
-                        <p>
-                            Phương thức thanh toán:
-                            Thanh toán khi nhận hàng (COD)
-                        </p>
+                        <div className="payment-method-section">
+
+                            <h2>Phương thức thanh toán</h2>
+
+                            {[
+                                {
+                                    value: "COD",
+                                    icon: "🚚",
+                                    title: "Thanh toán khi nhận hàng",
+                                    description: "Thanh toán tiền mặt khi nhận sách."
+                                },
+                                {
+                                    value: "BANK",
+                                    icon: "🏦",
+                                    title: "Chuyển khoản ngân hàng",
+                                    description: "Chuyển khoản ngân hàng giả lập."
+                                },
+                                {
+                                    value: "ONLINE",
+                                    icon: "💳",
+                                    title: "Thanh toán trực tuyến",
+                                    description: "Sử dụng cổng thanh toán giả lập."
+                                }
+                            ].map(method => (
+
+                                <label
+                                    key={method.value}
+                                    className={
+                                        `payment-option ${
+                                            paymentMethod === method.value
+                                                ? "selected"
+                                                : ""
+                                        }`
+                                    }
+                                >
+
+                                    <input
+                                        type="radio"
+                                        name="payment_method"
+                                        value={method.value}
+                                        checked={paymentMethod === method.value}
+                                        disabled={loading}
+                                        onChange={e =>
+                                            setPaymentMethod(e.target.value)
+                                        }
+                                    />
+
+                                    <span className="payment-option-icon">
+                                        {method.icon}
+                                    </span>
+
+                                    <div>
+                                        <strong>{method.title}</strong>
+                                        <small>{method.description}</small>
+                                    </div>
+
+                                </label>
+
+                            ))}
+
+                            {paymentMethod !== "COD" && (
+                                <p className="payment-notice">
+                                    Đây là phương thức thanh toán giả lập.
+                                    Không sử dụng tiền thật.
+                                </p>
+                            )}
+
+                        </div>
 
                         <button
                             type="submit"
@@ -450,8 +526,10 @@ function Checkout() {
                         >
 
                             {loading
-                                ? "Đang đặt hàng..."
-                                : "Xác nhận đặt hàng"}
+                                ? "Đang xử lý..."
+                                : paymentMethod === "COD"
+                                    ? "Xác nhận đặt hàng"
+                                    : "Tiến hành thanh toán"}
 
                         </button>
 

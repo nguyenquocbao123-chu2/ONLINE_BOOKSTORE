@@ -131,6 +131,70 @@ function MyOrders() {
                             ))}
                         </div>
 
+                        {order.payment && (
+
+                            <div className="order-payment-info">
+
+                                <h3>Thông tin thanh toán</h3>
+
+                                <p>
+                                    <strong>Phương thức: </strong>
+                                    {order.payment.method_display}
+                                </p>
+
+                                <p>
+                                    <strong>Trạng thái: </strong>
+
+                                    <span
+                                        className={
+                                            `payment-status ${order.payment.status}`
+                                        }
+                                    >
+                                        {order.payment.status_display}
+                                    </span>
+                                </p>
+
+                                {order.payment.transaction_ref && (
+
+                                    <p>
+                                        <strong>Mã giao dịch: </strong>
+                                        {order.payment.transaction_ref}
+                                    </p>
+
+                                )}
+
+                                {order.payment.paid_at && (
+
+                                    <p>
+                                        <strong>Thời gian thanh toán: </strong>
+
+                                        {new Date(order.payment.paid_at)
+                                            .toLocaleString("vi-VN")}
+                                    </p>
+
+                                )}
+
+                                {order.status === "PENDING" &&
+                                    order.payment.method !== "COD" &&
+                                    ["PENDING", "FAILED"].includes(
+                                        order.payment.status
+                                    ) && (
+
+                                        <Link
+                                            to={`/payment/${order.id}`}
+                                            className="order-pay-button"
+                                        >
+                                            {order.payment.status === "FAILED"
+                                                ? "Thanh toán lại"
+                                                : "Thanh toán ngay"}
+                                        </Link>
+
+                                    )}
+
+                            </div>
+
+                        )}
+
                         <div className="order-total">
                             Tổng tiền:{" "}
                             {Number(order.total_amount).toLocaleString("vi-VN")} đ

@@ -12,12 +12,32 @@ const STATUS_LABELS = {
 };
 
 const NEXT_STATUS = {
-    PENDING: ["CONFIRMED"],
-    CONFIRMED: ["SHIPPING"],
+    PENDING: ["CONFIRMED", "CANCELLED"],
+    CONFIRMED: ["SHIPPING", "CANCELLED"],
     SHIPPING: ["COMPLETED"],
     COMPLETED: [],
     CANCELLED: [],
 };
+
+function getAllowedStatuses(order) {
+
+    const statuses = NEXT_STATUS[order.status] || [];
+
+    if (!order.payment) {
+        return [];
+    }
+
+    if (
+        order.payment.method !== "COD" &&
+        order.payment.status !== "SUCCESS"
+    ) {
+        return statuses.filter(
+            status => status === "CANCELLED"
+        );
+    }
+
+    return statuses;
+}
 
 function AdminOrders() {
     const [orders, setOrders] = useState([]);
@@ -149,6 +169,7 @@ function AdminOrders() {
                                 <th>Địa chỉ</th>
                                 <th>Số điện thoại</th>
                                 <th>Tổng tiền</th>
+                                <th>Thanh toán</th>
                                 <th>Ngày đặt</th>
                                 <th>Trạng thái</th>
                                 <th>Thao tác</th>
@@ -172,6 +193,31 @@ function AdminOrders() {
                                     <td>{order.shipping_address}</td>
                                     <td>{order.phone}</td>
                                     <td>{formatPrice(order.total_amount)}</td>
+                                    <td>
+                                        {order.payment ? (
+                                            <div className="admin-payment-info">
+                                                <strong>
+                                                    {order.payment.method}
+                                                </strong>
+
+                                                <span
+                                                    className={
+                                                        `payment-status ${order.payment.status}`
+                                                    }
+                                                >
+                                                    {order.payment.status_display}
+                                                </span>
+
+                                                {order.payment.transaction_ref && (
+                                                    <small>
+                                                        {order.payment.transaction_ref}
+                                                    </small>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <span>Chưa có dữ liệu</span>
+                                        )}
+                                    </td>
 
                                     <td>
                                         {new Date(order.created_at)
@@ -185,7 +231,7 @@ function AdminOrders() {
                                     </td>
 
                                     <td>
-                                        {NEXT_STATUS[order.status]?.length > 0 ? (
+                                        {getAllowedStatuses(order).length > 0 ? (
                                             <select
                                                 value=""
                                                 disabled={updating === order.id}
@@ -197,14 +243,18 @@ function AdminOrders() {
                                                     Cập nhật
                                                 </option>
 
-                                                {NEXT_STATUS[order.status].map(s => (
+                                                {getAllowedStatuses(order).map(s => (
                                                     <option key={s} value={s}>
                                                         {STATUS_LABELS[s]}
                                                     </option>
                                                 ))}
                                             </select>
                                         ) : (
-                                            <span>Đã kết thúc</span>
+                                            <span>
+                                                {["COMPLETED", "CANCELLED"].includes(order.status)
+                                                    ? "Đã kết thúc"
+                                                    : "Không thể cập nhật"}
+                                            </span>
                                         )}
                                     </td>
                                 </tr>

@@ -8,7 +8,7 @@ import {
 } from "react-router-dom";
 
 import { useAuth } from "./context/AuthContext";
-
+import Payment from "./pages/Payment";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/home";
@@ -100,6 +100,7 @@ function App() {
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/my-orders" element={<MyOrders />} />
                 <Route path="/books/:id" element={<BookDetail />} />
+                <Route path="/payment/:orderId" element={<Payment />} />
 
                 <Route
                     path="/admin/orders"

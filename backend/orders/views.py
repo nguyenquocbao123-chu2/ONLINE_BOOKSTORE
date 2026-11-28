@@ -134,7 +134,17 @@ from rest_framework.permissions import IsAuthenticated
 from accounts.permissions import IsStaffOrAdmin
 from .models import Order
 
+class AllOrdersView(APIView):
+    permission_classes = [IsAuthenticated, IsStaffOrAdmin]
 
+    def get(self, request):
+        orders = Order.objects.all().select_related(
+            'user'
+        ).prefetch_related('items__book')
+
+        serializer = OrderSerializer(orders, many=True)
+
+        return Response(serializer.data)
 class OrderStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=Order.STATUS_CHOICES

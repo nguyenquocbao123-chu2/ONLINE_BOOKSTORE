@@ -32,7 +32,8 @@ export function AuthProvider({ children }) {
             );
 
             // Lưu thông tin cơ bản của tài khoản
-            const userData = { username };
+            const profileResponse = await api.get("auth/me/");
+            const userData = profileResponse.data;
 
             localStorage.setItem(
                 "user",

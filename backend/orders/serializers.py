@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Order, OrderItem
+from payments.serializers import PaymentSerializer
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -27,6 +28,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
+    payment = PaymentSerializer(read_only=True)
     username = serializers.CharField(
         source='user.username',
         read_only=True
@@ -43,5 +45,6 @@ class OrderSerializer(serializers.ModelSerializer):
             'phone',
             'note',
             'items',
+            'payment',
             'created_at'
         ]

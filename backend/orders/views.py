@@ -1,3 +1,5 @@
+from django.utils import timezone
+from uuid import uuid4
 from django.db.models import F
 from rest_framework import serializers
 from decimal import Decimal
@@ -14,6 +16,7 @@ from cart.models import Cart, CartItem
 from books.models import Book
 from .models import Order, OrderItem
 from payments.models import Payment
+from payments.serializers import PaymentSerializer
 from .serializers import OrderSerializer
 
 
@@ -24,6 +27,13 @@ class CreateOrderView(APIView):
         shipping_address = request.data.get('shipping_address')
         phone = request.data.get('phone')
         note = request.data.get('note', '')
+        payment_method = request.data.get('payment_method', 'COD')
+
+        if payment_method not in ['COD', 'BANK', 'ONLINE']:
+            return Response(
+                {'error': 'Phương thức thanh toán không hợp lệ.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         if not shipping_address or not phone:
             return Response(
@@ -90,10 +100,10 @@ class CreateOrderView(APIView):
                     book.stock -= quantity
                     book.save(update_fields=['stock'])
 
-                # Tạo thanh toán COD
+                # Tạo thanh toán
                 Payment.objects.create(
                     order=order,
-                    method='COD',
+                    method=payment_method,
                     status='PENDING',
                     amount=total_amount
                 )
@@ -122,7 +132,12 @@ class MyOrdersView(APIView):
     def get(self, request):
         orders = Order.objects.filter(
             user=request.user
-        ).prefetch_related('items__book')
+        ).select_related(
+            'user',
+            'payment'
+        ).prefetch_related(
+            'items__book'
+        )
 
         serializer = OrderSerializer(orders, many=True)
 
@@ -141,8 +156,11 @@ class AllOrdersView(APIView):
 
     def get(self, request):
         orders = Order.objects.all().select_related(
-            'user'
-        ).prefetch_related('items__book')
+            'user',
+            'payment'
+        ).prefetch_related(
+            'items__book'
+        )
 
         serializer = OrderSerializer(orders, many=True)
 
@@ -154,41 +172,137 @@ class OrderStatusSerializer(serializers.Serializer):
 
 
 class UpdateOrderStatusView(APIView):
-    permission_classes = [IsAuthenticated, IsStaffOrAdmin]
+    permission_classes = [
+        IsAuthenticated,
+        IsStaffOrAdmin
+    ]
 
+    @transaction.atomic
     def patch(self, request, order_id):
-        try:
-            order = Order.objects.get(id=order_id)
-        except Order.DoesNotExist:
-            return Response(
-                {'error': 'Không tìm thấy đơn hàng.'},
-                status=404
-            )
 
-        serializer = OrderStatusSerializer(data=request.data)
+        order = get_object_or_404(
+            Order,
+            id=order_id
+        )
 
-        if not serializer.is_valid():
-            return Response(
-                serializer.errors,
-                status=400
-            )
+        serializer = OrderStatusSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
 
         new_status = serializer.validated_data['status']
 
-        # Không cho thay đổi đơn đã hoàn thành hoặc đã hủy
-        if order.status in ['COMPLETED', 'CANCELLED']:
+        allowed_transitions = {
+            'PENDING': ['CONFIRMED', 'CANCELLED'],
+            'CONFIRMED': ['SHIPPING', 'CANCELLED'],
+            'SHIPPING': ['COMPLETED'],
+            'COMPLETED': [],
+            'CANCELLED': []
+        }
+
+        if new_status not in allowed_transitions.get(
+            order.status, []
+        ):
             return Response(
-                {'error': 'Đơn hàng đã kết thúc, không thể cập nhật.'},
+                {'error': 'Không thể chuyển sang trạng thái này.'},
                 status=400
             )
 
-        order.status = new_status
-        order.save(update_fields=['status', 'updated_at'])
+        payment = Payment.objects.filter(
+            order=order
+        ).first()
+
+        if not payment:
+            return Response(
+                {'error': 'Đơn hàng chưa có thông tin thanh toán.'},
+                status=400
+            )
+
+        # Đơn trả trước phải thanh toán thành công
+        # trước khi xác nhận hoặc giao hàng.
+
+        if (
+            new_status in [
+                'CONFIRMED',
+                'SHIPPING',
+                'COMPLETED'
+            ]
+            and payment.method != 'COD'
+            and payment.status != 'SUCCESS'
+        ):
+            return Response(
+                {'error': 'Khách hàng chưa thanh toán thành công.'},
+                status=400
+            )
+
+        # Cập nhật có điều kiện để tránh
+        # xử lý cùng trạng thái nhiều lần.
+
+        updated = Order.objects.filter(
+            id=order.id,
+            status=order.status
+        ).update(
+            status=new_status,
+            updated_at=timezone.now()
+        )
+
+        if not updated:
+            return Response(
+                {'error': 'Đơn hàng đã thay đổi. Vui lòng tải lại.'},
+                status=409
+            )
+
+        # COD: nhận hàng thành công đồng nghĩa
+        # với đã thu tiền trong hệ thống giả lập.
+
+        if (
+            new_status == 'COMPLETED'
+            and payment.method == 'COD'
+            and payment.status != 'SUCCESS'
+        ):
+            payment.status = 'SUCCESS'
+
+            payment.paid_at = timezone.now()
+
+            payment.transaction_ref = (
+                f"COD-{uuid4().hex[:20].upper()}"
+            )
+
+            payment.save(update_fields=[
+                'status',
+                'paid_at',
+                'transaction_ref'
+            ])
+
+        # Hủy đơn: hoàn lại tồn kho.
+
+        if new_status == 'CANCELLED':
+
+            for item in order.items.all():
+
+                Book.objects.filter(
+                    id=item.book_id
+                ).update(
+                    stock=F('stock') + item.quantity
+                )
+
+            payment.refresh_from_db()
+
+            if payment.status == 'SUCCESS':
+                payment.status = 'REFUNDED'
+            else:
+                payment.status = 'FAILED'
+
+            payment.save(update_fields=['status'])
+
+        order.refresh_from_db()
 
         return Response({
             'message': 'Cập nhật trạng thái thành công.',
             'order_id': order.id,
-            'status': order.status
+            'status': order.status,
+            'payment': PaymentSerializer(payment).data
         })
 
 
@@ -215,6 +329,11 @@ class BuyNowSerializer(serializers.Serializer):
         allow_blank=True,
         default='',
         max_length=1000
+    )
+
+    payment_method = serializers.ChoiceField(
+        choices=Payment.METHOD_CHOICES,
+        default='COD'
     )
 
 
@@ -282,10 +401,10 @@ class BuyNowView(APIView):
                 unit_price=book.price
             )
 
-            # Tạo thanh toán COD
+            # Tạo thanh toán
             Payment.objects.create(
                 order=order,
-                method='COD',
+                method=data['payment_method'],
                 status='PENDING',
                 amount=total_amount
             )

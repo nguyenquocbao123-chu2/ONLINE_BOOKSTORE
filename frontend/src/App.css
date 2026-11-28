@@ -683,3 +683,331 @@ footer {
     border-radius: 8px;
 }
 
+/* =========================
+   ADVANCED BOOK SEARCH
+========================= */
+
+.book-search-panel {
+    background: #ffffff;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    color: #1e293b;
+}
+
+.book-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.book-search-row input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.book-search-panel input,
+.book-search-panel select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+    color: #1e293b;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.book-search-panel input:focus,
+.book-search-panel select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.book-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
+}
+
+.book-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.book-filter-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.book-filter-field input,
+.book-filter-field select {
+    width: 100%;
+}
+
+.book-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.book-search-button {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.book-search-button:hover {
+    background: #1d4ed8;
+}
+
+.book-reset-button {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.book-reset-button:hover {
+    background: #e2e8f0;
+}
+
+.book-result-info {
+    margin: 22px 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.book-result-info strong {
+    color: #2563eb;
+}
+
+/* =========================
+   BOOK CARD
+========================= */
+
+.book-card .book-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.book-card .book-info h3 {
+    font-size: 17px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.book-category-label {
+    display: inline-block;
+    align-self: flex-start;
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.book-author-name {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.book-isbn {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.book-info .book-price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #dc2626;
+    margin: 5px 0;
+}
+
+.book-stock-available {
+    color: #16a34a;
+    font-size: 13px;
+}
+
+.book-stock-empty {
+    color: #dc2626;
+    font-size: 13px;
+}
+
+.book-card .add-cart-button {
+    margin-top: auto;
+}
+
+.book-card .add-cart-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Bìa hiển thị cho sách chưa có ảnh */
+
+.book-card .sample-book-cover {
+    min-height: 230px;
+    height: 230px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 25px 18px;
+    background: linear-gradient(
+        145deg,
+        #1e3a8a,
+        #3b82f6
+    );
+    color: #ffffff;
+}
+
+.book-card:nth-child(4n + 2) .sample-book-cover {
+    background: linear-gradient(145deg, #065f46, #10b981);
+}
+
+.book-card:nth-child(4n + 3) .sample-book-cover {
+    background: linear-gradient(145deg, #7c2d12, #f97316);
+}
+
+.book-card:nth-child(4n + 4) .sample-book-cover {
+    background: linear-gradient(145deg, #581c87, #a855f7);
+}
+
+.sample-book-cover span {
+    font-size: 11px;
+    letter-spacing: 3px;
+    opacity: 0.8;
+}
+
+.sample-book-cover strong {
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.sample-book-cover small {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+/* =========================
+   EMPTY AND LOADING
+========================= */
+
+.book-message,
+.book-empty {
+    padding: 40px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    color: #64748b;
+}
+
+.book-empty h3 {
+    color: #334155;
+}
+
+.book-empty button {
+    margin-top: 15px;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+
+.book-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 35px;
+    margin-bottom: 25px;
+}
+
+.book-pagination button {
+    min-width: 40px;
+    padding: 10px 14px;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.book-pagination button:hover:not(:disabled) {
+    background: #dbeafe;
+    border-color: #2563eb;
+}
+
+.book-pagination button.active-page {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+.book-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.book-page-info {
+    width: 100%;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+    .book-search-panel {
+        padding: 16px;
+    }
+
+    .book-search-row {
+        flex-direction: column;
+    }
+
+    .book-search-row input,
+    .book-search-row select {
+        width: 100%;
+    }
+
+    .book-filter-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .book-filter-actions button {
+        flex: 1;
+    }
+
+    .book-pagination button {
+        padding: 8px 10px;
+        min-width: 32px;
+    }
+}
+

@@ -1,0 +1,220 @@
+
+import { useEffect, useState } from "react";
+import api from "../services/api";
+import "../App.css";
+
+const STATUS_LABELS = {
+    PENDING: "Chờ xác nhận",
+    CONFIRMED: "Đã xác nhận",
+    SHIPPING: "Đang giao hàng",
+    COMPLETED: "Hoàn thành",
+    CANCELLED: "Đã hủy",
+};
+
+const NEXT_STATUS = {
+    PENDING: ["CONFIRMED"],
+    CONFIRMED: ["SHIPPING"],
+    SHIPPING: ["COMPLETED"],
+    COMPLETED: [],
+    CANCELLED: [],
+};
+
+function AdminOrders() {
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [filter, setFilter] = useState("ALL");
+    const [updating, setUpdating] = useState(null);
+
+    const formatPrice = (price) =>
+        Number(price).toLocaleString("vi-VN") + " đ";
+
+    const fetchOrders = async () => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const response = await api.get("orders/manage/");
+            setOrders(response.data);
+        } catch (err) {
+            setError(
+                err.response?.data?.detail ||
+                "Không thể tải danh sách đơn hàng."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchOrders();
+    }, []);
+
+    const updateStatus = async (orderId, newStatus) => {
+        if (!newStatus) return;
+
+        if (!window.confirm(
+            `Chuyển đơn hàng #${orderId} sang "${STATUS_LABELS[newStatus]}"?`
+        )) return;
+
+        setUpdating(orderId);
+
+        try {
+            await api.patch(`orders/${orderId}/status/`, {
+                status: newStatus,
+            });
+
+            alert("Cập nhật trạng thái thành công.");
+            await fetchOrders();
+        } catch (err) {
+            alert(
+                err.response?.data?.error ||
+                err.response?.data?.detail ||
+                "Cập nhật thất bại."
+            );
+        } finally {
+            setUpdating(null);
+        }
+    };
+
+    const filteredOrders = orders.filter(
+        (order) => filter === "ALL" || order.status === filter
+    );
+
+    return (
+        <div className="admin-orders-page">
+            <h1>Quản lý đơn hàng</h1>
+
+            <div className="admin-stat-grid">
+                <div className="admin-stat">
+                    <p>Tổng đơn hàng</p>
+                    <h2>{orders.length}</h2>
+                </div>
+
+                <div className="admin-stat">
+                    <p>Chờ xác nhận</p>
+                    <h2>
+                        {orders.filter(o => o.status === "PENDING").length}
+                    </h2>
+                </div>
+
+                <div className="admin-stat">
+                    <p>Đang giao hàng</p>
+                    <h2>
+                        {orders.filter(o => o.status === "SHIPPING").length}
+                    </h2>
+                </div>
+
+                <div className="admin-stat">
+                    <p>Hoàn thành</p>
+                    <h2>
+                        {orders.filter(o => o.status === "COMPLETED").length}
+                    </h2>
+                </div>
+            </div>
+
+            <div className="admin-toolbar">
+                <select
+                    value={filter}
+                    onChange={e => setFilter(e.target.value)}
+                >
+                    <option value="ALL">Tất cả trạng thái</option>
+
+                    {Object.entries(STATUS_LABELS).map(([key, label]) => (
+                        <option key={key} value={key}>
+                            {label}
+                        </option>
+                    ))}
+                </select>
+
+                <button onClick={fetchOrders}>
+                    Làm mới
+                </button>
+            </div>
+
+            {loading ? (
+                <p>Đang tải đơn hàng...</p>
+            ) : error ? (
+                <p className="admin-error">{error}</p>
+            ) : filteredOrders.length === 0 ? (
+                <p>Không có đơn hàng.</p>
+            ) : (
+                <div className="admin-table-wrapper">
+                    <table className="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Sản phẩm</th>
+                                <th>Địa chỉ</th>
+                                <th>Số điện thoại</th>
+                                <th>Tổng tiền</th>
+                                <th>Ngày đặt</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {filteredOrders.map(order => (
+                                <tr key={order.id}>
+                                    <td>#{order.id}</td>
+                                    <td>{order.username}</td>
+
+                                    <td>
+                                        {order.items.map(item => (
+                                            <div key={item.id}>
+                                                {item.book_title} x {item.quantity}
+                                            </div>
+                                        ))}
+                                    </td>
+
+                                    <td>{order.shipping_address}</td>
+                                    <td>{order.phone}</td>
+                                    <td>{formatPrice(order.total_amount)}</td>
+
+                                    <td>
+                                        {new Date(order.created_at)
+                                            .toLocaleString("vi-VN")}
+                                    </td>
+
+                                    <td>
+                                        <span className={`admin-status ${order.status}`}>
+                                            {STATUS_LABELS[order.status]}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {NEXT_STATUS[order.status]?.length > 0 ? (
+                                            <select
+                                                value=""
+                                                disabled={updating === order.id}
+                                                onChange={e =>
+                                                    updateStatus(order.id, e.target.value)
+                                                }
+                                            >
+                                                <option value="">
+                                                    Cập nhật
+                                                </option>
+
+                                                {NEXT_STATUS[order.status].map(s => (
+                                                    <option key={s} value={s}>
+                                                        {STATUS_LABELS[s]}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <span>Đã kết thúc</span>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default AdminOrders;

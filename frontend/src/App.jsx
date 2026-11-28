@@ -1,14 +1,47 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Link,
+    Navigate
+} from "react-router-dom";
+
 import { useAuth } from "./context/AuthContext";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/home";
-import "./App.css";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
+import AdminOrders from "./pages/AdminOrders";
 
+import "./App.css";
 
+function canManage(user) {
+    return Boolean(
+        user && (
+            user.is_superuser ||
+            user.role === "ADMIN" ||
+            user.role === "STAFF"
+        )
+    );
+}
+
+function AdminRoute({ children }) {
+    const { user } = useAuth();
+
+    if (!user) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (!canManage(user)) {
+        return <Navigate to="/" replace />;
+    }
+
+    return children;
+}
 
 function Navbar() {
     const { user, logout } = useAuth();
@@ -25,9 +58,22 @@ function Navbar() {
                 {user ? (
                     <>
                         <Link to="/cart">Giỏ hàng</Link>
-                        <Link to="/my-orders">Đơn hàng của tôi</Link>
+
+                        <Link to="/my-orders">
+                            Đơn hàng của tôi
+                        </Link>
+
+                        {canManage(user) && (
+                            <Link to="/admin/orders">
+                                Quản lý đơn hàng
+                            </Link>
+                        )}
+
                         <span>Xin chào, {user.username}</span>
-                        <button onClick={logout}>Đăng xuất</button>
+
+                        <button onClick={logout}>
+                            Đăng xuất
+                        </button>
                     </>
                 ) : (
                     <>
@@ -52,6 +98,15 @@ function App() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/my-orders" element={<MyOrders />} />
+
+                <Route
+                    path="/admin/orders"
+                    element={
+                        <AdminRoute>
+                            <AdminOrders />
+                        </AdminRoute>
+                    }
+                />
             </Routes>
         </BrowserRouter>
     );

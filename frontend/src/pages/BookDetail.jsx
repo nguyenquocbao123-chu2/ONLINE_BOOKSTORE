@@ -144,6 +144,30 @@ function BookDetail() {
         }
     };
 
+    const handleBuyNow = () => {
+
+        if (!user) {
+            alert("Bạn cần đăng nhập để mua sách.");
+            navigate("/login");
+            return;
+        }
+
+        if (
+            !book ||
+            !book.is_active ||
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > book.stock ||
+            adding
+        ) {
+            return;
+        }
+
+        navigate(
+            `/checkout?book=${book.id}&quantity=${quantity}`
+        );
+    };
+
     // =========================
     // 4. LOADING VÀ LỖI
     // =========================
@@ -323,6 +347,7 @@ function BookDetail() {
                     <div className="detail-actions">
 
                         <button
+                            type="button"
                             className="detail-add-cart"
                             onClick={handleAddToCart}
                             disabled={!canBuy || adding}
@@ -331,7 +356,16 @@ function BookDetail() {
                                 ? "Đang thêm..."
                                 : canBuy
                                     ? "Thêm vào giỏ hàng"
-                                    : "Không thể mua"}
+                                    : "Hết hàng"}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="detail-buy-now"
+                            onClick={handleBuyNow}
+                            disabled={!canBuy || adding}
+                        >
+                            Mua ngay
                         </button>
 
                         <Link

@@ -1795,3 +1795,71 @@ footer {
     }
 }
 
+/* =========================
+   BUY NOW BUTTON
+========================= */
+
+.detail-buy-now {
+    flex: 1;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.detail-buy-now:hover:not(:disabled) {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+.detail-buy-now:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.detail-add-cart {
+    background: #ffffff;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.detail-add-cart:hover:not(:disabled) {
+    background: #eff6ff;
+}
+
+.detail-add-cart:disabled {
+    color: #ffffff;
+    border-color: #94a3b8;
+}
+
+/* =========================
+   CHECKOUT MODE
+========================= */
+
+.checkout-mode {
+    padding: 15px 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.checkout-back-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.checkout-back-link:hover {
+    text-decoration: underline;
+}
+

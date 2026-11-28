@@ -1,3 +1,5 @@
+from django.db.models import F
+from rest_framework import serializers
 from decimal import Decimal
 
 from django.db import transaction
@@ -188,3 +190,111 @@ class UpdateOrderStatusView(APIView):
             'order_id': order.id,
             'status': order.status
         })
+
+
+# =========================
+# MUA SÁCH TRỰC TIẾP
+# =========================
+
+class BuyNowSerializer(serializers.Serializer):
+
+    book = serializers.IntegerField(min_value=1)
+
+    quantity = serializers.IntegerField(min_value=1)
+
+    shipping_address = serializers.CharField(
+        max_length=1000
+    )
+
+    phone = serializers.CharField(
+        max_length=15
+    )
+
+    note = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default='',
+        max_length=1000
+    )
+
+
+class BuyNowView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        serializer = BuyNowSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data
+
+        book_id = data['book']
+        quantity = data['quantity']
+
+        with transaction.atomic():
+
+            # Kiểm tra sách tồn tại
+            book = get_object_or_404(
+                Book,
+                id=book_id,
+                is_active=True
+            )
+
+            # Kiểm tra và cập nhật tồn kho
+            updated = Book.objects.filter(
+                id=book.id,
+                is_active=True,
+                stock__gte=quantity
+            ).update(
+                stock=F('stock') - quantity
+            )
+
+            if updated == 0:
+                return Response(
+                    {
+                        'error': 'Sách không đủ số lượng trong kho.'
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Tính tiền từ giá trong database
+            total_amount = book.price * quantity
+
+            # Tạo đơn hàng
+            order = Order.objects.create(
+                user=request.user,
+                status='PENDING',
+                total_amount=total_amount,
+                shipping_address=data['shipping_address'],
+                phone=data['phone'],
+                note=data['note']
+            )
+
+            # Tạo chi tiết đơn hàng
+            OrderItem.objects.create(
+                order=order,
+                book=book,
+                quantity=quantity,
+                unit_price=book.price
+            )
+
+            # Tạo thanh toán COD
+            Payment.objects.create(
+                order=order,
+                method='COD',
+                status='PENDING',
+                amount=total_amount
+            )
+
+            return Response(
+                {
+                    'message': 'Mua sách thành công.',
+                    'order': OrderSerializer(order).data
+                },
+                status=status.HTTP_201_CREATED
+            )
+    

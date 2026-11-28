@@ -17,7 +17,9 @@ import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import AdminOrders from "./pages/AdminOrders";
 import BookDetail from "./pages/BookDetail";
-
+import AdminBooks from "./pages/AdminBooks";
+import AdminAuthors from "./pages/AdminAuthors";
+import AdminCategories from "./pages/AdminCategories";
 import "./App.css";
 
 function canManage(user) {
@@ -65,8 +67,8 @@ function Navbar() {
                         </Link>
 
                         {canManage(user) && (
-                            <Link to="/admin/orders">
-                                Quản lý đơn hàng
+                            <Link to="/admin/books">
+                                Quản trị hệ thống
                             </Link>
                         )}
 
@@ -107,6 +109,33 @@ function App() {
                     element={
                         <AdminRoute>
                             <AdminOrders />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin/books"
+                    element={
+                        <AdminRoute>
+                            <AdminBooks />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin/authors"
+                    element={
+                        <AdminRoute>
+                            <AdminAuthors />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin/categories"
+                    element={
+                        <AdminRoute>
+                            <AdminCategories />
                         </AdminRoute>
                     }
                 />

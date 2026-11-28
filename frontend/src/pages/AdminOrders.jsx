@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import AdminMenu from "../components/AdminMenu";
 import "../App.css";
 
 const STATUS_LABELS = {
@@ -103,6 +104,8 @@ function AdminOrders() {
 
     return (
         <div className="admin-orders-page">
+            <AdminMenu />
+
             <h1>Quản lý đơn hàng</h1>
 
             <div className="admin-stat-grid">

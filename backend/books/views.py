@@ -2,10 +2,10 @@
 from rest_framework import viewsets, filters
 from accounts.permissions import IsAdminOrReadOnly
 from django_filters.rest_framework import DjangoFilterBackend
-from django.db.models import Q
 
 from .models import Book
 from .serializers import BookSerializer
+from .filters import BookFilter
 
 
 class BookViewSet(viewsets.ModelViewSet):
@@ -17,17 +17,14 @@ class BookViewSet(viewsets.ModelViewSet):
     serializer_class = BookSerializer
 
     permission_classes = [IsAdminOrReadOnly]
+
     filter_backends = [
         DjangoFilterBackend,
         filters.SearchFilter,
         filters.OrderingFilter
     ]
 
-    filterset_fields = [
-        'category',
-        'is_active',
-        'language'
-    ]
+    filterset_class = BookFilter
 
     search_fields = [
         'title',
@@ -38,24 +35,21 @@ class BookViewSet(viewsets.ModelViewSet):
     ordering_fields = [
         'title',
         'price',
-        'created_at'
+        'created_at',
+        'stock'
     ]
 
-    ordering = ['-created_at']
+    ordering = ['-created_at', '-id']
 
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        # Khach chua dang nhap chi xem sach dang ban
         user = self.request.user
 
-        if not user.is_authenticated or user.role == 'CUSTOMER':
-            queryset = queryset.filter(is_active=True)
+        if not user.is_authenticated:
+            return queryset.filter(is_active=True)
 
-        # Tim chinh xac theo ISBN
-        isbn = self.request.query_params.get('isbn')
+        if user.is_superuser or user.role in ['ADMIN', 'STAFF']:
+            return queryset
 
-        if isbn:
-            queryset = queryset.filter(isbn__iexact=isbn)
-
-        return queryset
+        return queryset.filter(is_active=True)

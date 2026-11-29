@@ -8,6 +8,7 @@ function AdminMenu() {
         { path: "/admin/authors", name: "✍️ Quản lý tác giả" },
         { path: "/admin/categories", name: "📂 Quản lý thể loại" },
         { path: "/admin/orders", name: "📦 Quản lý đơn hàng" },
+        { path: "/admin/inventory", name: "📊 Thống kê tồn kho" },
     ];
 
     return (

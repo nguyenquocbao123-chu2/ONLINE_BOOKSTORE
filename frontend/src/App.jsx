@@ -21,7 +21,7 @@ import AdminBooks from "./pages/AdminBooks";
 import AdminAuthors from "./pages/AdminAuthors";
 import AdminCategories from "./pages/AdminCategories";
 import "./App.css";
-
+import AdminInventory from "./pages/AdminInventory";
 function canManage(user) {
     return Boolean(
         user && (
@@ -136,6 +136,15 @@ function App() {
                     element={
                         <AdminRoute>
                             <AdminCategories />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin/inventory"
+                    element={
+                        <AdminRoute>
+                            <AdminInventory />
                         </AdminRoute>
                     }
                 />

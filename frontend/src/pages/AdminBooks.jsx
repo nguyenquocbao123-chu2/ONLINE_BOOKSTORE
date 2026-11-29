@@ -1,4 +1,4 @@
-
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import AdminMenu from "../components/AdminMenu";
@@ -50,6 +50,9 @@ async function fetchAll(endpoint, signal) {
 
 function AdminBooks() {
 
+    const [searchParams] = useSearchParams();
+    const initialSearch = searchParams.get("search") || "";
+
     const [books, setBooks] = useState([]);
     const [authors, setAuthors] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -61,8 +64,8 @@ function AdminBooks() {
     const [coverImage, setCoverImage] = useState(null);
     const [currentCover, setCurrentCover] = useState("");
 
-    const [keyword, setKeyword] = useState("");
-    const [search, setSearch] = useState("");
+    const [keyword, setKeyword] = useState(initialSearch);
+    const [search, setSearch] = useState(initialSearch);
     const [authorSearch, setAuthorSearch] = useState("");
 
     const [activeFilter, setActiveFilter] = useState("");
@@ -78,6 +81,15 @@ function AdminBooks() {
     const [lookupError, setLookupError] = useState("");
     const [message, setMessage] = useState("");
     const [reload, setReload] = useState(0);
+
+    useEffect(() => {
+
+        setKeyword(initialSearch);
+        setSearch(initialSearch);
+        setPage(1);
+        setActiveFilter("");
+
+    }, [initialSearch]);
 
     // =========================
     // 1. LẤY TÁC GIẢ VÀ THỂ LOẠI

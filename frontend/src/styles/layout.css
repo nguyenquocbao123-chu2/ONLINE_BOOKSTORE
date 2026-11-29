@@ -1,0 +1,480 @@
+
+/* =========================
+   DESIGN SYSTEM
+========================= */
+
+:root {
+    --store-primary: #1e3a8a;
+    --store-secondary: #2563eb;
+    --store-accent: #f59e0b;
+    --store-background: #f8fafc;
+    --store-text: #0f172a;
+    --store-muted: #64748b;
+    --store-border: #e2e8f0;
+    --store-success: #16a34a;
+    --store-danger: #dc2626;
+
+    --store-radius: 12px;
+
+    --store-shadow:
+        0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+body {
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    background: var(--store-background);
+    color: var(--store-text);
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+.store-app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.store-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.store-container {
+    width: min(92%, 1440px);
+    margin: 0 auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.store-header {
+    background: white;
+    box-shadow: var(--store-shadow);
+    position: relative;
+    z-index: 100;
+}
+
+.store-topbar {
+    background: var(--store-primary);
+    color: white;
+    padding: 10px 0;
+    font-size: 12px;
+}
+
+.store-topbar .store-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.store-header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+    min-height: 95px;
+    padding: 15px 0;
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.store-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--store-primary);
+    flex-shrink: 0;
+}
+
+.store-logo-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--store-secondary);
+    color: white;
+}
+
+.store-logo strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.store-logo small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--store-muted);
+    margin-top: 4px;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+.store-search {
+    display: flex;
+    flex: 1;
+    max-width: 650px;
+    min-width: 0;
+    padding: 5px;
+    background: #f1f5f9;
+    border: 1px solid var(--store-border);
+    border-radius: 50px;
+}
+
+.store-search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: var(--store-text);
+}
+
+.store-search:focus-within {
+    border-color: var(--store-secondary);
+}
+
+.store-search input:focus {
+    outline: none;
+}
+
+.store-search button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--store-secondary);
+    color: white;
+    cursor: pointer;
+}
+
+.store-search button:hover {
+    background: var(--store-primary);
+}
+
+/* =========================
+   HEADER ACTIONS
+========================= */
+
+.store-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.store-account,
+.store-cart-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--store-text);
+    text-decoration: none;
+}
+
+.store-account small {
+    display: block;
+    font-size: 11px;
+    color: var(--store-muted);
+    margin-bottom: 4px;
+}
+
+.store-account strong {
+    display: block;
+    font-size: 13px;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.store-cart-link span {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.store-cart-link:hover,
+.store-account:hover {
+    color: var(--store-secondary);
+}
+
+.store-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--store-primary);
+    cursor: pointer;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.store-navigation-wrapper {
+    border-top: 1px solid #f1f5f9;
+}
+
+.store-navigation {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 52px;
+}
+
+.store-navigation a,
+.store-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.store-navigation a.active,
+.store-navigation a:hover {
+    color: var(--store-secondary);
+}
+
+.store-navigation a.active {
+    box-shadow: inset 0 -2px
+        var(--store-secondary);
+}
+
+.store-logout {
+    margin-left: auto;
+    color: var(--store-danger);
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.store-footer {
+    margin-top: 50px;
+    padding: 55px 0 0;
+    background: #0f172a;
+    color: #cbd5e1;
+    text-align: left;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 35px;
+    padding-bottom: 40px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 20px;
+}
+
+.footer-logo svg {
+    color: #93c5fd;
+}
+
+.footer-brand p {
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 12px;
+    max-width: 340px;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.footer-column h3 {
+    font-size: 16px;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.footer-column a,
+.footer-column span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #cbd5e1;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.footer-column a:hover {
+    color: #93c5fd;
+}
+
+.footer-bottom {
+    border-top: 1px solid #334155;
+    padding: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 1100px) {
+
+    .store-header-main {
+        gap: 20px;
+    }
+
+    .store-header-actions {
+        gap: 15px;
+    }
+
+    .store-account > div,
+    .store-cart-link span {
+        display: none;
+    }
+
+    .store-navigation {
+        gap: 20px;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 760px) {
+
+    .store-topbar .store-container {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .store-topbar span:last-child {
+        display: none;
+    }
+
+    .store-header-main {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .store-logo strong {
+        font-size: 19px;
+    }
+
+    .store-logo-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .store-logo small {
+        font-size: 8px;
+    }
+
+    .store-search {
+        order: 3;
+        flex: 0 0 100%;
+        max-width: none;
+    }
+
+    .store-menu-toggle {
+        display: flex;
+    }
+
+    .store-navigation {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 0;
+    }
+
+    .store-navigation.is-open {
+        display: flex;
+    }
+
+    .store-navigation a,
+    .store-logout {
+        padding: 14px 10px;
+    }
+
+    .store-logout {
+        margin-left: 0;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .store-footer {
+        padding-top: 35px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .store-logo {
+        gap: 6px;
+    }
+
+    .store-logo strong {
+        font-size: 16px;
+    }
+
+    .store-header-actions {
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+#books {
+    scroll-margin-top: 25px;
+}

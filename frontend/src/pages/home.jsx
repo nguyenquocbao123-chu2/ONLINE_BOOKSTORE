@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api.js";
 import "../App.css";
@@ -14,6 +14,9 @@ const DEFAULT_FILTERS = {
 };
 
 function Home() {
+    const [searchParams] = useSearchParams();
+    const headerKeyword = searchParams.get("search");
+
     const [books, setBooks] = useState([]);
     const [categories, setCategories] = useState([]);
 
@@ -26,6 +29,25 @@ function Home() {
     });
 
     const [page, setPage] = useState(1);
+
+    useEffect(() => {
+
+        if (headerKeyword === null) return;
+
+        const nextFilters = {
+            ...DEFAULT_FILTERS,
+            keyword: headerKeyword,
+            searchType: "search"
+        };
+
+        setFilters(nextFilters);
+
+        setAppliedFilters(nextFilters);
+
+        setPage(1);
+
+    }, [headerKeyword]);
+
     const [totalBooks, setTotalBooks] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
 
@@ -297,7 +319,7 @@ function Home() {
                 </div>
             </section>
 
-            <main id="books" className="book-section">
+            <section className="book-section" id="books">
 
                 <h2>Khám phá kho sách</h2>
 
@@ -699,7 +721,7 @@ function Home() {
                     </div>
                 )}
 
-            </main>
+            </section>
 
             <footer>
                 <p>© 2026 ONLINE BOOKSTORE - HTTT03</p>

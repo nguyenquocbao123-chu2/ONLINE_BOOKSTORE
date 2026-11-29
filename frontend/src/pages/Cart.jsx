@@ -1,4 +1,14 @@
+import {
+    ShoppingCart,
+    ShoppingBag,
+    Trash2,
+    Minus,
+    Plus,
+    ArrowRight,
+    BookOpen
+} from "lucide-react";
 
+import "../styles/shopping.css";    
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
@@ -62,81 +72,190 @@ function Cart() {
     const items = cart?.items || [];
 
     return (
-        <div className="cart-page">
-            <h1>Giỏ hàng của bạn</h1>
+        <main className="cart-page">
+
+            <div className="shopping-breadcrumb">
+                <Link to="/">Trang chủ</Link>
+                <span>/</span>
+                <span>Giỏ hàng</span>
+            </div>
+
+            <div className="shopping-heading">
+                <ShoppingCart size={30} />
+                <h1>Giỏ hàng của bạn</h1>
+                <span>{items.length} đầu sách</span>
+            </div>
 
             {items.length === 0 ? (
+
                 <div className="empty-cart">
+
+                    <ShoppingBag size={70} />
+
                     <h2>Giỏ hàng đang trống</h2>
-                    <p>Hãy khám phá và chọn những cuốn sách yêu thích.</p>
-                    <Link to="/" className="hero-button">
-                        Tiếp tục mua sắm
+
+                    <p>
+                        Hãy khám phá và chọn những
+                        cuốn sách yêu thích.
+                    </p>
+
+                    <Link to="/" className="shop-primary">
+                        Khám phá sách
+                        <ArrowRight size={18} />
                     </Link>
+
                 </div>
+
             ) : (
-                <>
+
+                <div className="shopping-layout">
+
                     <div className="cart-list">
-                        {items.map((item) => (
-                            <div className="cart-item" key={item.id}>
+
+                        <h2 className="shopping-card-heading">
+                            Sản phẩm trong giỏ
+                        </h2>
+
+                        {items.map(item => (
+
+                            <div
+                                className="cart-item"
+                                key={item.id}
+                            >
+
+                                <div className="cart-book-icon">
+                                    <BookOpen size={32} />
+                                </div>
+
                                 <div className="cart-item-info">
-                                    <h3>{item.book_title}</h3>
+
+                                    <Link
+                                        to={`/books/${item.book}`}
+                                    >
+                                        {item.book_title}
+                                    </Link>
+
                                     <p>
-                                        {Number(item.book_price).toLocaleString("vi-VN")} đ
+                                        {Number(item.book_price)
+                                            .toLocaleString("vi-VN")} đ
                                     </p>
+
                                 </div>
 
                                 <div className="cart-quantity">
+
                                     <button
-                                        onClick={() =>
-                                            updateQuantity(item.id, item.quantity - 1)
-                                        }
+                                        aria-label="Giảm số lượng"
                                         disabled={item.quantity <= 1}
+                                        onClick={() =>
+                                            updateQuantity(
+                                                item.id,
+                                                item.quantity - 1
+                                            )
+                                        }
                                     >
-                                        -
+                                        <Minus size={16} />
                                     </button>
 
                                     <span>{item.quantity}</span>
 
                                     <button
+                                        aria-label="Tăng số lượng"
                                         onClick={() =>
-                                            updateQuantity(item.id, item.quantity + 1)
+                                            updateQuantity(
+                                                item.id,
+                                                item.quantity + 1
+                                            )
                                         }
                                     >
-                                        +
+                                        <Plus size={16} />
                                     </button>
+
                                 </div>
 
-                                <strong>
-                                    {Number(item.subtotal).toLocaleString("vi-VN")} đ
+                                <strong className="cart-item-price">
+                                    {Number(item.subtotal)
+                                        .toLocaleString("vi-VN")} đ
                                 </strong>
 
                                 <button
                                     className="remove-button"
-                                    onClick={() => removeItem(item.id)}
+                                    aria-label={`Xóa ${item.book_title}`}
+                                    onClick={() =>
+                                        removeItem(item.id)
+                                    }
                                 >
-                                    Xóa
+                                    <Trash2 size={19} />
                                 </button>
+
                             </div>
+
                         ))}
+
                     </div>
 
-                    <div className="cart-total">
-                        <h2>
-                            Tổng tiền:{" "}
-                            {Number(cart.total_amount).toLocaleString("vi-VN")} đ
-                        </h2>
+                    <aside className="cart-total">
 
-                        <Link to="/checkout" className="checkout-button">
+                        <h2>Tóm tắt đơn hàng</h2>
+
+                        <div className="shopping-summary-row">
+
+                            <span>Số lượng sách</span>
+
+                            <strong>
+                                {items.reduce(
+                                    (total, item) =>
+                                        total + item.quantity,
+                                    0
+                                )}
+                            </strong>
+
+                        </div>
+
+                        <div className="shopping-summary-row">
+
+                            <span>Tạm tính</span>
+
+                            <strong>
+                                {Number(cart.total_amount)
+                                    .toLocaleString("vi-VN")} đ
+                            </strong>
+
+                        </div>
+
+                        <div className="shopping-summary-total">
+
+                            <span>Tổng thanh toán</span>
+
+                            <strong>
+                                {Number(cart.total_amount)
+                                    .toLocaleString("vi-VN")} đ
+                            </strong>
+
+                        </div>
+
+                        <Link
+                            to="/checkout"
+                            className="shop-primary"
+                        >
                             Tiến hành thanh toán
+                            <ArrowRight size={18} />
                         </Link>
 
-                        <Link to="/" className="hero-button">
+                        <Link
+                            to="/"
+                            className="shop-secondary"
+                        >
                             Tiếp tục mua sắm
                         </Link>
-                    </div>
-                </>
+
+                    </aside>
+
+                </div>
+
             )}
-        </div>
+
+        </main>
     );
 }
 

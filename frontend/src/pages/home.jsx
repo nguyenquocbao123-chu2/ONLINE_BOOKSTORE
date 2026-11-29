@@ -1,7 +1,21 @@
+
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+
 import api from "../services/api.js";
+
+import HomeBanner from "../components/HomeBanner";
+import HomeCategories from "../components/HomeCategories";
+import StoreBenefits from "../components/StoreBenefits";
+
+import {
+    ShoppingCart,
+    SlidersHorizontal,
+    BookOpen
+} from "lucide-react";
+
 import "../App.css";
+import "../styles/home.css";
 
 const DEFAULT_FILTERS = {
     keyword: "",
@@ -14,9 +28,6 @@ const DEFAULT_FILTERS = {
 };
 
 function Home() {
-    const [searchParams] = useSearchParams();
-    const headerKeyword = searchParams.get("search");
-
     const [books, setBooks] = useState([]);
     const [categories, setCategories] = useState([]);
 
@@ -29,25 +40,6 @@ function Home() {
     });
 
     const [page, setPage] = useState(1);
-
-    useEffect(() => {
-
-        if (headerKeyword === null) return;
-
-        const nextFilters = {
-            ...DEFAULT_FILTERS,
-            keyword: headerKeyword,
-            searchType: "search"
-        };
-
-        setFilters(nextFilters);
-
-        setAppliedFilters(nextFilters);
-
-        setPage(1);
-
-    }, [headerKeyword]);
-
     const [totalBooks, setTotalBooks] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
 
@@ -229,6 +221,25 @@ function Home() {
         setPage(1);
     };
 
+    const handleCategorySelect = (categoryId) => {
+
+        const nextFilters = {
+            ...DEFAULT_FILTERS,
+            category: String(categoryId)
+        };
+
+        setFilters(nextFilters);
+
+        setAppliedFilters(nextFilters);
+
+        setPage(1);
+
+        document.getElementById("books")
+            ?.scrollIntoView({
+                behavior: "smooth"
+            });
+    };
+
     // =========================
     // 4. PHÂN TRANG
     // =========================
@@ -300,33 +311,35 @@ function Home() {
     return (
         <div className="app">
 
-            <section className="hero">
-                <div>
-                    <p className="subtitle">
-                        CHÀO MỪNG ĐẾN VỚI
-                    </p>
+            <div className="home-top-content">
 
-                    <h1>THẾ GIỚI SÁCH</h1>
+                <HomeBanner />
 
-                    <p>
-                        Khám phá tri thức, mở rộng tư duy
-                        và tìm cuốn sách dành cho bạn.
-                    </p>
+                <StoreBenefits />
 
-                    <a href="#books" className="hero-button">
-                        Khám phá sách
-                    </a>
+                <HomeCategories
+                    categories={categories}
+                    selectedCategory={appliedFilters.category}
+                    onSelect={handleCategorySelect}
+                />
+
+            </div>
+
+            <main id="books" className="book-section">
+
+                <div className="home-section-heading">
+
+                    <div>
+                        <h2>Khám phá kho sách</h2>
+
+                        <span className="home-heading-caption">
+                            Tìm cuốn sách dành riêng cho bạn
+                        </span>
+                    </div>
+
+                    <BookOpen size={28} />
+
                 </div>
-            </section>
-
-            <section className="book-section" id="books">
-
-                <h2>Khám phá kho sách</h2>
-
-                <p className="section-description">
-                    Tìm kiếm hàng nghìn đầu sách thuộc
-                    nhiều thể loại khác nhau.
-                </p>
 
                 {/* BỘ LỌC TÌM KIẾM */}
 
@@ -334,6 +347,11 @@ function Home() {
                     className="book-search-panel"
                     onSubmit={handleSearch}
                 >
+
+                    <div className="home-filter-heading">
+                        <SlidersHorizontal size={20} />
+                        <h3>Bộ lọc tìm kiếm</h3>
+                    </div>
 
                     <div className="book-search-row">
 
@@ -522,9 +540,37 @@ function Home() {
                 )}
 
                 {loading && (
-                    <p className="book-message">
-                        Đang tải danh sách sách...
-                    </p>
+                    <div
+                        className="book-grid"
+                        aria-label="Đang tải danh sách sách"
+                        aria-busy="true"
+                    >
+                        {Array.from({ length: 8 }, (_, index) => (
+
+                            <div
+                                className="home-skeleton-card"
+                                key={index}
+                            >
+                                <div className="skeleton-cover" />
+
+                                <div className="skeleton-content">
+
+                                    <div className="skeleton-line short" />
+
+                                    <div className="skeleton-line" />
+
+                                    <div className="skeleton-line medium" />
+
+                                    <div className="skeleton-line short" />
+
+                                    <div className="skeleton-button" />
+
+                                </div>
+
+                            </div>
+
+                        ))}
+                    </div>
                 )}
 
                 {error && (
@@ -640,6 +686,8 @@ function Home() {
                                         }
                                         disabled={book.stock <= 0}
                                     >
+                                        <ShoppingCart size={17} />
+
                                         {book.stock > 0
                                             ? "Thêm vào giỏ"
                                             : "Hết hàng"}
@@ -721,11 +769,7 @@ function Home() {
                     </div>
                 )}
 
-            </section>
-
-            <footer>
-                <p>© 2026 ONLINE BOOKSTORE - HTTT03</p>
-            </footer>
+            </main>
 
         </div>
     );

@@ -1,3 +1,12 @@
+import {
+    ShoppingCart,
+    Zap,
+    ArrowLeft,
+    Minus,
+    Plus
+} from "lucide-react";
+
+import "../styles/shopping.css";
 import BookReviews from "../components/BookReviews";
 import { useEffect, useState } from "react";
 import {
@@ -305,7 +314,7 @@ function BookDetail() {
                                     )
                                 }
                             >
-                                −
+                                <Minus size={18} />
                             </button>
 
                             <span>{quantity}</span>
@@ -323,7 +332,7 @@ function BookDetail() {
                                     )
                                 }
                             >
-                                +
+                                <Plus size={18} />
                             </button>
 
                         </div>
@@ -352,6 +361,8 @@ function BookDetail() {
                             onClick={handleAddToCart}
                             disabled={!canBuy || adding}
                         >
+                            <ShoppingCart size={20} />
+
                             {adding
                                 ? "Đang thêm..."
                                 : canBuy
@@ -365,6 +376,7 @@ function BookDetail() {
                             onClick={handleBuyNow}
                             disabled={!canBuy || adding}
                         >
+                            <Zap size={20} />
                             Mua ngay
                         </button>
 
@@ -468,7 +480,8 @@ function BookDetail() {
                 to="/"
                 className="detail-back-link"
             >
-                ← Tiếp tục khám phá sách
+                <ArrowLeft size={18} />
+                Tiếp tục khám phá sách
             </Link>
 
         </main>

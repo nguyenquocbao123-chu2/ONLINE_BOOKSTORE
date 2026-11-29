@@ -305,25 +305,7 @@ function Navbar() {
 
                         </>
 
-                    ) : (
-
-                        <>
-
-                            <NavLink to="/login">
-
-                                Đăng nhập
-
-                            </NavLink>
-
-                            <NavLink to="/register">
-
-                                Đăng ký
-
-                            </NavLink>
-
-                        </>
-
-                    )}
+                    ) : null}
 
                 </nav>
 

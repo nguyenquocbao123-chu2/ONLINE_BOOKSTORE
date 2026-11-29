@@ -1,4 +1,13 @@
+import {
+    Truck,
+    Landmark,
+    CreditCard,
+    MapPin,
+    ShoppingBag,
+    ShieldCheck
+} from "lucide-react";
 
+import "../styles/shopping.css";
 import { useEffect, useState } from "react";
 
 import {
@@ -354,11 +363,14 @@ function Checkout() {
 
             ) : (
 
-                <>
+                <div className="checkout-layout">
 
                     <div className="checkout-products">
 
-                        <h2>Sản phẩm đặt mua</h2>
+                        <h2 className="shopping-card-heading">
+                            <ShoppingBag size={22} />
+                            Sản phẩm đặt mua
+                        </h2>
 
                         {cart.items.map(item => (
 
@@ -411,7 +423,10 @@ function Checkout() {
                         className="checkout-form"
                     >
 
-                        <h2>Thông tin nhận hàng</h2>
+                        <h2 className="shopping-card-heading">
+                            <MapPin size={22} />
+                            Thông tin nhận hàng
+                        </h2>
 
                         <label>Địa chỉ giao hàng</label>
 
@@ -453,24 +468,27 @@ function Checkout() {
 
                         <div className="payment-method-section">
 
-                            <h2>Phương thức thanh toán</h2>
+                            <h2 className="shopping-card-heading">
+                                <CreditCard size={22} />
+                                Phương thức thanh toán
+                            </h2>
 
                             {[
                                 {
                                     value: "COD",
-                                    icon: "🚚",
+                                    icon: <Truck size={25} />,
                                     title: "Thanh toán khi nhận hàng",
                                     description: "Thanh toán tiền mặt khi nhận sách."
                                 },
                                 {
                                     value: "BANK",
-                                    icon: "🏦",
+                                    icon: <Landmark size={25} />,
                                     title: "Chuyển khoản ngân hàng",
                                     description: "Chuyển khoản ngân hàng giả lập."
                                 },
                                 {
                                     value: "ONLINE",
-                                    icon: "💳",
+                                    icon: <CreditCard size={25} />,
                                     title: "Thanh toán trực tuyến",
                                     description: "Sử dụng cổng thanh toán giả lập."
                                 }
@@ -520,6 +538,15 @@ function Checkout() {
 
                         </div>
 
+                        <div className="checkout-security">
+                            <ShieldCheck size={22} />
+
+                            <span>
+                                Hệ thống thanh toán phục vụ đồ án.
+                                Không yêu cầu thông tin thẻ ngân hàng thật.
+                            </span>
+                        </div>
+
                         <button
                             type="submit"
                             disabled={loading}
@@ -546,7 +573,7 @@ function Checkout() {
 
                     </form>
 
-                </>
+                </div>
 
             )}
 

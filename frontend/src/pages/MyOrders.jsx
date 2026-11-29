@@ -1,4 +1,5 @@
-
+import { Package, RefreshCw } from "lucide-react";
+import "../styles/shopping.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api.js";
@@ -47,7 +48,11 @@ function MyOrders() {
 
     return (
         <div className="my-orders-page">
-            <h1>Lịch sử đơn hàng</h1>
+            <div className="shopping-heading">
+                <Package size={30} />
+                <h1>Lịch sử đơn hàng</h1>
+                <span>{orders.length} đơn hàng</span>
+            </div>
 
             {orders.length === 0 ? (
                 <div className="empty-orders">
@@ -203,7 +208,11 @@ function MyOrders() {
                 ))
             )}
 
-            <button className="refresh-orders" onClick={fetchOrders}>
+            <button
+                className="refresh-orders"
+                onClick={fetchOrders}
+            >
+                <RefreshCw size={18} />
                 Làm mới danh sách
             </button>
         </div>

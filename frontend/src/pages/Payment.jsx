@@ -1,4 +1,5 @@
-
+import { CreditCard } from "lucide-react";
+import "../styles/shopping.css";
 import { useEffect, useState } from "react";
 
 import {
@@ -181,7 +182,7 @@ function Payment() {
                 <div className="payment-header">
 
                     <div className="payment-logo">
-                        💳
+                        <CreditCard size={38} />
                     </div>
 
                     <h1>BOOKSTORE PAY</h1>

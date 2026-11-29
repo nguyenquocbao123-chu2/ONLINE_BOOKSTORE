@@ -1,4 +1,4 @@
-
+import toast from "react-hot-toast";
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
@@ -207,7 +207,7 @@ function Home() {
             filters.maxPrice !== "" &&
             Number(filters.minPrice) > Number(filters.maxPrice)
         ) {
-            alert("Giá tối thiểu không được lớn hơn giá tối đa.");
+            toast.error("Giá tối thiểu không được lớn hơn giá tối đa.");
             return;
         }
 
@@ -280,18 +280,23 @@ function Home() {
                 quantity: 1
             });
 
-            alert("Đã thêm sách vào giỏ hàng!");
+            toast.success("Đã thêm sách vào giỏ hàng!");
 
         } catch (err) {
+
             if (err.response?.status === 401) {
-                alert(
-                    "Bạn cần đăng nhập hoặc đăng nhập lại."
-                );
+
+                toast("Bạn cần đăng nhập hoặc đăng nhập lại.", {
+                    icon: "🔐"
+                });
+
             } else {
-                alert(
+
+                toast.error(
                     err.response?.data?.error ||
                     "Không thể thêm sách vào giỏ hàng."
                 );
+
             }
         }
     };

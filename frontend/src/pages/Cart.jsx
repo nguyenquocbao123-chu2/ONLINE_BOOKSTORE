@@ -1,3 +1,6 @@
+import LoadingSpinner from "../components/LoadingSpinner";
+import ErrorState from "../components/ErrorState";
+import toast from "react-hot-toast";
 import {
     ShoppingCart,
     ShoppingBag,
@@ -37,36 +40,70 @@ function Cart() {
     }, []);
 
     const updateQuantity = async (itemId, quantity) => {
+
         if (quantity < 1) return;
 
         try {
+
             const response = await api.patch(
                 `cart/items/${itemId}/`,
                 { quantity }
             );
+
             setCart(response.data);
+
         } catch (err) {
-            alert(err.response?.data?.error || "Không thể cập nhật số lượng.");
+
+            toast.error(
+                err.response?.data?.error ||
+                "Không thể cập nhật số lượng."
+            );
+
         }
     };
 
     const removeItem = async (itemId) => {
-        if (!window.confirm("Bạn có chắc muốn xóa sách này?")) return;
+
+        if (!window.confirm(
+            "Bạn có chắc muốn xóa sách này?"
+        )) return;
 
         try {
-            await api.delete(`cart/items/${itemId}/remove/`);
+
+            await api.delete(
+                `cart/items/${itemId}/remove/`
+            );
+
+            toast.success("Đã xóa sản phẩm khỏi giỏ hàng.");
+
             await loadCart();
+
         } catch (err) {
-            alert("Không thể xóa sản phẩm.");
+
+            toast.error("Không thể xóa sản phẩm.");
+
         }
     };
 
     if (loading) {
-        return <div className="cart-page">Đang tải giỏ hàng...</div>;
+        return (
+            <div className="cart-page">
+                <LoadingSpinner
+                    message="Đang tải giỏ hàng..."
+                />
+            </div>
+        );
     }
 
     if (error) {
-        return <div className="cart-page error">{error}</div>;
+        return (
+            <div className="cart-page">
+                <ErrorState
+                    message={error}
+                    onRetry={loadCart}
+                />
+            </div>
+        );
     }
 
     const items = cart?.items || [];

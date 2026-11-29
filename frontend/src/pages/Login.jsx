@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -17,9 +18,15 @@ function Login() {
         const result = await login(username, password);
 
         if (result.success) {
+
+            toast.success("Đăng nhập thành công!");
+
             navigate("/");
+
         } else {
+
             setError(result.message);
+
         }
     };
 

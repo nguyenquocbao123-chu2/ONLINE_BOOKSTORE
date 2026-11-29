@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import {
     ShoppingCart,
     Zap,
@@ -112,7 +113,9 @@ function BookDetail() {
 
     const handleAddToCart = async () => {
         if (!user) {
-            alert("Bạn cần đăng nhập để mua sách.");
+            toast("Bạn cần đăng nhập để mua sách.", {
+                icon: "🔐"
+            });
             navigate("/login");
             return;
         }
@@ -136,14 +139,16 @@ function BookDetail() {
                 quantity: quantity
             });
 
-            alert("Đã thêm sách vào giỏ hàng!");
+            toast.success("Đã thêm sách vào giỏ hàng!");
 
         } catch (err) {
             if (err.response?.status === 401) {
-                alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                toast.error(
+                    "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+                );
                 navigate("/login");
             } else {
-                alert(
+                toast.error(
                     err.response?.data?.error ||
                     "Không thể thêm sách vào giỏ hàng."
                 );
@@ -156,7 +161,9 @@ function BookDetail() {
     const handleBuyNow = () => {
 
         if (!user) {
-            alert("Bạn cần đăng nhập để mua sách.");
+            toast("Bạn cần đăng nhập để mua sách.", {
+                icon: "🔐"
+            });
             navigate("/login");
             return;
         }

@@ -1,4 +1,4 @@
-
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import "../App.css";
@@ -71,6 +71,7 @@ function AdminOrders() {
     }, []);
 
     const updateStatus = async (orderId, newStatus) => {
+
         if (!newStatus) return;
 
         if (!window.confirm(
@@ -79,21 +80,43 @@ function AdminOrders() {
 
         setUpdating(orderId);
 
-        try {
-            await api.patch(`orders/${orderId}/status/`, {
-                status: newStatus,
-            });
+        const toastId = toast.loading(
+            "Đang cập nhật đơn hàng..."
+        );
 
-            alert("Cập nhật trạng thái thành công.");
+        try {
+
+            await api.patch(
+                `orders/${orderId}/status/`,
+                {
+                    status: newStatus
+                }
+            );
+
+            toast.success(
+                "Cập nhật trạng thái thành công.",
+                {
+                    id: toastId
+                }
+            );
+
             await fetchOrders();
+
         } catch (err) {
-            alert(
+
+            toast.error(
                 err.response?.data?.error ||
                 err.response?.data?.detail ||
-                "Cập nhật thất bại."
+                "Cập nhật thất bại.",
+                {
+                    id: toastId
+                }
             );
+
         } finally {
+
             setUpdating(null);
+
         }
     };
 

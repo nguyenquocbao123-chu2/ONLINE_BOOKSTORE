@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import {
     Truck,
     Landmark,
@@ -149,7 +150,7 @@ function Checkout() {
                 if (controller.signal.aborted) return;
 
                 if (err.response?.status === 401) {
-                    alert("Vui lòng đăng nhập lại.");
+                    toast.error("Vui lòng đăng nhập lại.");
                     navigate("/login");
                     return;
                 }
@@ -197,14 +198,14 @@ function Checkout() {
             !shippingAddress.trim() ||
             !phone.trim()
         ) {
-            alert(
+            toast.error(
                 "Vui lòng nhập địa chỉ và số điện thoại."
             );
             return;
         }
 
         if (!cart?.items?.length) {
-            alert("Không có sản phẩm để thanh toán.");
+            toast.error("Không có sản phẩm để thanh toán.");
             return;
         }
 
@@ -250,13 +251,17 @@ function Checkout() {
 
             if (paymentMethod === "COD") {
 
-                alert("Đặt hàng thành công!");
+                toast.success("Đặt hàng thành công!");
 
                 navigate("/my-orders", {
                     replace: true
                 });
 
             } else {
+
+                toast.success(
+                    "Đã tạo đơn hàng. Vui lòng thanh toán."
+                );
 
                 navigate(`/payment/${order.id}`, {
                     replace: true
@@ -267,7 +272,7 @@ function Checkout() {
         } catch (err) {
 
             if (err.response?.status === 401) {
-                alert("Phiên đăng nhập đã hết hạn.");
+                toast.error("Phiên đăng nhập đã hết hạn.");
                 navigate("/login");
                 return;
             }

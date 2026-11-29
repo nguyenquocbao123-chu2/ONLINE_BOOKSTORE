@@ -1,16 +1,29 @@
+
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
+
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
-import { AuthProvider } from "./context/AuthContext";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+import App from "./App";
+
+import { AuthProvider } from "./context/AuthContext";
+import ToastProvider from "./components/ToastProvider";
+
+ReactDOM.createRoot(
+    document.getElementById("root")
+).render(
     <React.StrictMode>
+
         <AuthProvider>
+
             <App />
+
+            <ToastProvider />
+
         </AuthProvider>
+
     </React.StrictMode>
 );

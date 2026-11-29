@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -32,7 +33,7 @@ function Register() {
         const result = await register(formData);
 
         if (result.success) {
-            alert("Đăng ký thành công! Hãy đăng nhập.");
+            toast.success("Đăng ký thành công! Hãy đăng nhập.");
             navigate("/login");
         } else {
             setError(

@@ -34,6 +34,12 @@ class Order(models.Model):
     phone = models.CharField(max_length=15)
 
     note = models.TextField(blank=True, null=True)
+    cancel_reason = models.CharField(
+        max_length=500,
+        blank=True,
+        default='',
+        verbose_name='Lý do hủy đơn hàng'
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

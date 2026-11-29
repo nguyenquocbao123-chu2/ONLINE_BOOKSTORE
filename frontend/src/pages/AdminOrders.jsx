@@ -1,3 +1,4 @@
+import CancelOrderModal from "../components/CancelOrderModal";
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import api from "../services/api";
@@ -45,6 +46,7 @@ function AdminOrders() {
     const [error, setError] = useState("");
     const [filter, setFilter] = useState("ALL");
     const [updating, setUpdating] = useState(null);
+    const [cancelOrderId, setCancelOrderId] = useState(null);
 
     const formatPrice = (price) =>
         Number(price).toLocaleString("vi-VN") + " đ";
@@ -70,48 +72,86 @@ function AdminOrders() {
         fetchOrders();
     }, []);
 
-    const updateStatus = async (orderId, newStatus) => {
+    const updateStatus = async (
+        orderId,
+        newStatus,
+        cancelReason = ""
+    ) => {
 
-        if (!newStatus) return;
+        if (!newStatus || updating !== null) return;
 
-        if (!window.confirm(
-            `Chuyển đơn hàng #${orderId} sang "${STATUS_LABELS[newStatus]}"?`
-        )) return;
+        // Mở hộp thoại khi chọn hủy đơn
+
+        if (
+            newStatus === "CANCELLED" &&
+            !cancelReason.trim()
+        ) {
+
+            setCancelOrderId(orderId);
+
+            return;
+        }
+
+        // Xác nhận các trạng thái khác
+
+        if (newStatus !== "CANCELLED") {
+
+            if (!window.confirm(
+                `Chuyển đơn hàng #${orderId} sang "${STATUS_LABELS[newStatus]}"?`
+            )) return;
+        }
 
         setUpdating(orderId);
 
         const toastId = toast.loading(
-            "Đang cập nhật đơn hàng..."
+            newStatus === "CANCELLED"
+                ? "Đang hủy đơn hàng..."
+                : "Đang cập nhật đơn hàng..."
         );
 
         try {
 
+            const payload = {
+                status: newStatus
+            };
+
+            if (newStatus === "CANCELLED") {
+
+                payload.cancel_reason =
+                    cancelReason.trim();
+            }
+
             await api.patch(
                 `orders/${orderId}/status/`,
-                {
-                    status: newStatus
-                }
+                payload
             );
 
             toast.success(
-                "Cập nhật trạng thái thành công.",
+                newStatus === "CANCELLED"
+                    ? "Đã hủy đơn hàng thành công!"
+                    : "Cập nhật trạng thái thành công.",
                 {
                     id: toastId
                 }
             );
+
+            setCancelOrderId(null);
 
             await fetchOrders();
 
         } catch (err) {
 
-            toast.error(
-                err.response?.data?.error ||
-                err.response?.data?.detail ||
-                "Cập nhật thất bại.",
-                {
-                    id: toastId
-                }
-            );
+            const data = err.response?.data;
+
+            const message =
+                data?.cancel_reason?.[0] ||
+                data?.error ||
+                data?.detail ||
+                "Không thể cập nhật đơn hàng.";
+
+            toast.error(message, {
+                id: toastId
+            });
 
         } finally {
 
@@ -126,6 +166,25 @@ function AdminOrders() {
 
     return (
         <div className="admin-orders-page">
+
+            {cancelOrderId !== null && (
+
+                <CancelOrderModal
+                    key={cancelOrderId}
+                    orderId={cancelOrderId}
+                    submitting={updating === cancelOrderId}
+                    onClose={() => setCancelOrderId(null)}
+                    onConfirm={reason =>
+                        updateStatus(
+                            cancelOrderId,
+                            "CANCELLED",
+                            reason
+                        )
+                    }
+                />
+
+            )}
+
             <h1>Quản lý đơn hàng</h1>
 
             <div className="admin-stat-grid">
@@ -248,16 +307,33 @@ function AdminOrders() {
                                     </td>
 
                                     <td>
+
                                         <span className={`admin-status ${order.status}`}>
                                             {STATUS_LABELS[order.status]}
                                         </span>
+
+                                        {order.status === "CANCELLED" && (
+
+                                            <div className="admin-cancel-reason">
+
+                                                <strong>Lý do hủy:</strong>
+
+                                                <p>
+                                                    {order.cancel_reason ||
+                                                        "Chưa có thông tin lý do hủy."}
+                                                </p>
+
+                                            </div>
+
+                                        )}
+
                                     </td>
 
                                     <td>
                                         {getAllowedStatuses(order).length > 0 ? (
                                             <select
                                                 value=""
-                                                disabled={updating === order.id}
+                                                disabled={updating !== null}
                                                 onChange={e =>
                                                     updateStatus(order.id, e.target.value)
                                                 }

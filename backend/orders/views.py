@@ -166,9 +166,42 @@ class AllOrdersView(APIView):
 
         return Response(serializer.data)
 class OrderStatusSerializer(serializers.Serializer):
+
     status = serializers.ChoiceField(
         choices=Order.STATUS_CHOICES
     )
+
+    cancel_reason = serializers.CharField(
+        max_length=500,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True
+    )
+
+    def validate(self, attrs):
+
+        new_status = attrs['status']
+
+        reason = attrs.get(
+            'cancel_reason', ''
+        ).strip()
+
+        if new_status == 'CANCELLED':
+
+            if not reason:
+
+                raise serializers.ValidationError({
+                    'cancel_reason':
+                        'Vui lòng nhập lý do hủy đơn hàng.'
+                })
+
+        else:
+
+            reason = ''
+
+        attrs['cancel_reason'] = reason
+
+        return attrs
 
 
 class UpdateOrderStatusView(APIView):
@@ -192,6 +225,7 @@ class UpdateOrderStatusView(APIView):
         serializer.is_valid(raise_exception=True)
 
         new_status = serializer.validated_data['status']
+        cancel_reason = serializer.validated_data['cancel_reason']
 
         allowed_transitions = {
             'PENDING': ['CONFIRMED', 'CANCELLED'],
@@ -244,6 +278,7 @@ class UpdateOrderStatusView(APIView):
             status=order.status
         ).update(
             status=new_status,
+            cancel_reason=cancel_reason,
             updated_at=timezone.now()
         )
 
@@ -302,6 +337,7 @@ class UpdateOrderStatusView(APIView):
             'message': 'Cập nhật trạng thái thành công.',
             'order_id': order.id,
             'status': order.status,
+            'cancel_reason': order.cancel_reason,
             'payment': PaymentSerializer(payment).data
         })
 

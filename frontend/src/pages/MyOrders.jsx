@@ -1,4 +1,8 @@
-import { Package, RefreshCw } from "lucide-react";
+import {
+    Package,
+    RefreshCw,
+    AlertCircle
+} from "lucide-react";
 import "../styles/shopping.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -77,6 +81,44 @@ function MyOrders() {
                                 {statusLabels[order.status] || order.status}
                             </span>
                         </div>
+
+                        {order.status === "CANCELLED" && (
+
+                            <div className="customer-cancel-reason">
+
+                                <div className="customer-cancel-icon">
+
+                                    <AlertCircle size={24} />
+
+                                </div>
+
+                                <div className="customer-cancel-content">
+
+                                    <h3>Đơn hàng đã bị hủy</h3>
+
+                                    <p>
+                                        <strong>Lý do hủy: </strong>
+
+                                        {order.cancel_reason ||
+                                            "Nhà sách chưa cung cấp lý do hủy."}
+                                    </p>
+
+                                    {order.payment?.status === "REFUNDED" && (
+
+                                        <p className="customer-refund-message">
+
+                                            Đơn hàng đã được hoàn tiền
+                                            trong hệ thống thanh toán giả lập.
+
+                                        </p>
+
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                        )}
 
                         <div className="order-info">
                             <p>

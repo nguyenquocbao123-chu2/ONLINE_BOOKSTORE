@@ -23,7 +23,7 @@ import AdminCategories from "./pages/AdminCategories";
 import "./App.css";
 import AdminInventory from "./pages/AdminInventory";
 import AdminRevenue from "./pages/AdminRevenue";
-
+import AdminDashboard from "./pages/AdminDashboard";
 function canManage(user) {
     return Boolean(
         user && (
@@ -69,7 +69,7 @@ function Navbar() {
                         </Link>
 
                         {canManage(user) && (
-                            <Link to="/admin/books">
+                            <Link to="/admin/dashboard">
                                 Quản trị hệ thống
                             </Link>
                         )}
@@ -105,6 +105,22 @@ function App() {
                 <Route path="/my-orders" element={<MyOrders />} />
                 <Route path="/books/:id" element={<BookDetail />} />
                 <Route path="/payment/:orderId" element={<Payment />} />
+
+                <Route
+                    path="/admin/dashboard"
+                    element={
+                        <AdminRoute>
+                            <AdminDashboard />
+                        </AdminRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin"
+                    element={
+                        <Navigate to="/admin/dashboard" replace />
+                    }
+                />
 
                 <Route
                     path="/admin/orders"

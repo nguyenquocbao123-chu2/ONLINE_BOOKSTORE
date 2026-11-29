@@ -1,3 +1,8 @@
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from authors.models import Author
+from categories.models import Category
 from datetime import date
 from decimal import Decimal
 
@@ -542,4 +547,329 @@ class InventoryReportView(APIView):
             'warning_count': warning_queryset.count(),
 
             'warning_books': warnings
+        })
+
+class DashboardReportView(APIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        IsStaffOrAdmin
+    ]
+
+    def get(self, request):
+
+        User = get_user_model()
+
+        today = timezone.localdate()
+
+        current_month = today.replace(day=1)
+
+        orders = Order.objects.all()
+
+        books = Book.objects.all()
+
+        completed_orders = orders.filter(
+            status='COMPLETED',
+            payment__status='SUCCESS'
+        )
+
+        # =========================
+        # 1. THỐNG KÊ DOANH THU
+        # =========================
+
+        total_revenue = completed_orders.aggregate(
+            total=Sum('total_amount')
+        )['total'] or 0
+
+        monthly_revenue = completed_orders.filter(
+            created_at__year=today.year,
+            created_at__month=today.month
+        ).aggregate(
+            total=Sum('total_amount')
+        )['total'] or 0
+
+        # =========================
+        # 2. THỐNG KÊ ĐƠN HÀNG
+        # =========================
+
+        order_stats = orders.aggregate(
+
+            total_orders=Count('id'),
+
+            pending_orders=Count(
+                'id',
+                filter=Q(status='PENDING')
+            ),
+
+            confirmed_orders=Count(
+                'id',
+                filter=Q(status='CONFIRMED')
+            ),
+
+            shipping_orders=Count(
+                'id',
+                filter=Q(status='SHIPPING')
+            ),
+
+            completed_orders=Count(
+                'id',
+                filter=Q(status='COMPLETED')
+            ),
+
+            cancelled_orders=Count(
+                'id',
+                filter=Q(status='CANCELLED')
+            )
+        )
+
+        # =========================
+        # 3. THỐNG KÊ SÁCH
+        # =========================
+
+        book_stats = books.aggregate(
+
+            total_books=Count('id'),
+
+            total_stock=Sum('stock'),
+
+            low_stock_books=Count(
+                'id',
+                filter=Q(
+                    is_active=True,
+                    stock__gt=0,
+                    stock__lte=10
+                )
+            ),
+
+            out_of_stock_books=Count(
+                'id',
+                filter=Q(
+                    is_active=True,
+                    stock=0
+                )
+            )
+        )
+
+        # =========================
+        # 4. THỐNG KÊ KHÁCH HÀNG
+        # =========================
+
+        customers = User.objects.filter(
+            role='CUSTOMER',
+            is_superuser=False
+        )
+
+        total_customers = customers.count()
+
+        new_customers = customers.filter(
+            date_joined__year=today.year,
+            date_joined__month=today.month
+        ).count()
+
+        # =========================
+        # 5. DOANH THU 6 THÁNG
+        # =========================
+
+        months = []
+
+        for offset in range(5, -1, -1):
+
+            month_index = (
+                current_month.year * 12
+                + current_month.month - 1
+                - offset
+            )
+
+            year, month = divmod(month_index, 12)
+
+            months.append(
+                date(year, month + 1, 1)
+            )
+
+        revenue_queryset = (
+
+            completed_orders
+
+            .filter(
+                created_at__date__gte=months[0],
+                created_at__date__lte=today
+            )
+
+            .order_by()
+
+            .annotate(
+                month=TruncMonth('created_at')
+            )
+
+            .values('month')
+
+            .annotate(
+                revenue=Sum('total_amount')
+            )
+
+            .order_by('month')
+        )
+
+        revenue_map = {
+
+            item['month'].strftime('%Y-%m'):
+                item['revenue']
+
+            for item in revenue_queryset
+        }
+
+        revenue_chart = []
+
+        for month in months:
+
+            key = month.strftime('%Y-%m')
+
+            revenue_chart.append({
+
+                'month': month.strftime('%m/%Y'),
+
+                'revenue': str(
+                    revenue_map.get(key, 0)
+                )
+            })
+
+        # =========================
+        # 6. ĐƠN HÀNG GẦN ĐÂY
+        # =========================
+
+        recent_orders = (
+
+            orders
+
+            .select_related('user', 'payment')
+
+            .order_by('-created_at', '-id')[:10]
+        )
+
+        recent_order_data = []
+
+        for order in recent_orders:
+
+            payment = getattr(
+                order,
+                'payment',
+                None
+            )
+
+            recent_order_data.append({
+
+                'id': order.id,
+
+                'username': order.user.username,
+
+                'total_amount': str(
+                    order.total_amount
+                ),
+
+                'status': order.status,
+
+                'status_display':
+                    order.get_status_display(),
+
+                'payment_status': (
+                    payment.status
+                    if payment else None
+                ),
+
+                'created_at': order.created_at
+            })
+
+        # =========================
+        # 7. SÁCH CẦN NHẬP THÊM
+        # =========================
+
+        warning_books = (
+
+            books
+
+            .filter(
+                is_active=True,
+                stock__lte=10
+            )
+
+            .order_by('stock', 'id')[:5]
+        )
+
+        warning_data = [
+
+            {
+                'id': book.id,
+                'title': book.title,
+                'isbn': book.isbn,
+                'stock': book.stock
+            }
+
+            for book in warning_books
+        ]
+
+        # =========================
+        # 8. TRẢ VỀ KẾT QUẢ
+        # =========================
+
+        return Response({
+
+            'summary': {
+
+                'total_revenue': str(total_revenue),
+
+                'monthly_revenue': str(monthly_revenue),
+
+                'total_customers': total_customers,
+
+                'new_customers': new_customers,
+
+                'total_authors': Author.objects.count(),
+
+                'total_categories': Category.objects.count(),
+
+                **order_stats,
+
+                **book_stats,
+
+                'total_stock': book_stats['total_stock'] or 0
+            },
+
+            'revenue_chart': revenue_chart,
+
+            'order_chart': [
+
+                {
+                    'name': 'Chờ xác nhận',
+                    'value': order_stats['pending_orders'],
+                    'status': 'PENDING'
+                },
+
+                {
+                    'name': 'Đã xác nhận',
+                    'value': order_stats['confirmed_orders'],
+                    'status': 'CONFIRMED'
+                },
+
+                {
+                    'name': 'Đang giao hàng',
+                    'value': order_stats['shipping_orders'],
+                    'status': 'SHIPPING'
+                },
+
+                {
+                    'name': 'Hoàn thành',
+                    'value': order_stats['completed_orders'],
+                    'status': 'COMPLETED'
+                },
+
+                {
+                    'name': 'Đã hủy',
+                    'value': order_stats['cancelled_orders'],
+                    'status': 'CANCELLED'
+                }
+            ],
+
+            'recent_orders': recent_order_data,
+
+            'warning_books': warning_data
         })

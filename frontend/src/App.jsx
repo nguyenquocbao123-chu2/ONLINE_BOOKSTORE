@@ -19,14 +19,18 @@ import BookDetail from "./pages/BookDetail";
 import AdminBooks from "./pages/AdminBooks";
 import AdminAuthors from "./pages/AdminAuthors";
 import AdminCategories from "./pages/AdminCategories";
-import "./App.css";
 import AdminInventory from "./pages/AdminInventory";
 import AdminRevenue from "./pages/AdminRevenue";
 import AdminDashboard from "./pages/AdminDashboard";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+import StoreLayout from "./layouts/StoreLayout";
+import AdminLayout from "./layouts/AdminLayout";
 
+import "./App.css";
 import "./styles/layout.css";
+import "./styles/home.css";
+import "./styles/shopping.css";
+import "./styles/admin.css";
+
 function canManage(user) {
     return Boolean(
         user && (
@@ -54,98 +58,67 @@ function AdminRoute({ children }) {
 function App() {
     return (
         <BrowserRouter>
-            <div className="store-app">
+            <Routes>
+                <Route element={<StoreLayout />}>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/my-orders" element={<MyOrders />} />
+                    <Route path="/books/:id" element={<BookDetail />} />
+                    <Route path="/payment/:orderId" element={<Payment />} />
+                </Route>
 
-                <Navbar />
+                <Route
+                    path="/admin"
+                    element={
+                        <AdminRoute>
+                            <AdminLayout />
+                        </AdminRoute>
+                    }
+                >
+                    <Route
+                        index
+                        element={<Navigate to="dashboard" replace />}
+                    />
 
-                <div className="store-content">
+                    <Route
+                        path="dashboard"
+                        element={<AdminDashboard />}
+                    />
 
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/cart" element={<Cart />} />
-                        <Route path="/checkout" element={<Checkout />} />
-                        <Route path="/my-orders" element={<MyOrders />} />
-                        <Route path="/books/:id" element={<BookDetail />} />
-                        <Route path="/payment/:orderId" element={<Payment />} />
+                    <Route
+                        path="orders"
+                        element={<AdminOrders />}
+                    />
 
-                        <Route
-                            path="/admin/dashboard"
-                            element={
-                                <AdminRoute>
-                                    <AdminDashboard />
-                                </AdminRoute>
-                            }
-                        />
+                    <Route
+                        path="books"
+                        element={<AdminBooks />}
+                    />
 
-                        <Route
-                            path="/admin"
-                            element={
-                                <Navigate to="/admin/dashboard" replace />
-                            }
-                        />
+                    <Route
+                        path="authors"
+                        element={<AdminAuthors />}
+                    />
 
-                        <Route
-                            path="/admin/orders"
-                            element={
-                                <AdminRoute>
-                                    <AdminOrders />
-                                </AdminRoute>
-                            }
-                        />
+                    <Route
+                        path="categories"
+                        element={<AdminCategories />}
+                    />
 
-                        <Route
-                            path="/admin/books"
-                            element={
-                                <AdminRoute>
-                                    <AdminBooks />
-                                </AdminRoute>
-                            }
-                        />
+                    <Route
+                        path="inventory"
+                        element={<AdminInventory />}
+                    />
 
-                        <Route
-                            path="/admin/authors"
-                            element={
-                                <AdminRoute>
-                                    <AdminAuthors />
-                                </AdminRoute>
-                            }
-                        />
-
-                        <Route
-                            path="/admin/categories"
-                            element={
-                                <AdminRoute>
-                                    <AdminCategories />
-                                </AdminRoute>
-                            }
-                        />
-
-                        <Route
-                            path="/admin/inventory"
-                            element={
-                                <AdminRoute>
-                                    <AdminInventory />
-                                </AdminRoute>
-                            }
-                        />
-
-                        <Route
-                            path="/admin/revenue"
-                            element={
-                                <AdminRoute>
-                                    <AdminRevenue />
-                                </AdminRoute>
-                            }
-                        />
-                    </Routes>
-
-                </div>
-
-                <Footer />
-
-            </div>
+                    <Route
+                        path="revenue"
+                        element={<AdminRevenue />}
+                    />
+                </Route>
+            </Routes>
         </BrowserRouter>
     );
 }

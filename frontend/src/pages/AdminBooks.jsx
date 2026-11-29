@@ -1,7 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api";
-import AdminMenu from "../components/AdminMenu";
 import "../App.css";
 
 const EMPTY_FORM = {
@@ -421,8 +420,6 @@ function AdminBooks() {
     return (
 
         <main className="catalog-admin">
-
-            <AdminMenu />
 
             <div className="catalog-heading">
 

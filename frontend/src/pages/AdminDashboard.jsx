@@ -17,7 +17,6 @@ import {
 } from "recharts";
 
 import api from "../services/api";
-import AdminMenu from "../components/AdminMenu";
 import { useAuth } from "../context/AuthContext";
 import "../App.css";
 
@@ -232,8 +231,6 @@ function AdminDashboard() {
     return (
 
         <main className="catalog-admin">
-
-            <AdminMenu />
 
             {/* HEADER DASHBOARD */}
 

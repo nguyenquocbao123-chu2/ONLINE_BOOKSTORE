@@ -19,7 +19,6 @@ import {
 } from "recharts";
 
 import api from "../services/api";
-import AdminMenu from "../components/AdminMenu";
 import "../App.css";
 
 const COLORS = [
@@ -350,8 +349,6 @@ function AdminRevenue() {
     return (
 
         <main className="catalog-admin">
-
-            <AdminMenu />
 
             <div className="catalog-heading">
 

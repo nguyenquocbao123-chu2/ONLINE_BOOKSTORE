@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
-import AdminMenu from "./AdminMenu";
 
 function AdminCatalog({
     title,
@@ -226,8 +225,6 @@ function AdminCatalog({
     return (
 
         <main className="catalog-admin">
-
-            <AdminMenu />
 
             <div className="catalog-heading">
 

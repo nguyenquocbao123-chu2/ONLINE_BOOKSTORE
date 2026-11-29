@@ -9,6 +9,7 @@ function AdminMenu() {
         { path: "/admin/categories", name: "📂 Quản lý thể loại" },
         { path: "/admin/orders", name: "📦 Quản lý đơn hàng" },
         { path: "/admin/inventory", name: "📊 Thống kê tồn kho" },
+        { path: "/admin/revenue", name: "💰 Báo cáo doanh thu" },
     ];
 
     return (

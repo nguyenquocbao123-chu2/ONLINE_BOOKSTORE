@@ -1,0 +1,287 @@
+
+@startuml CD01_Overview
+
+title SƠ ĐỒ CLASS DIAGRAM\nHỆ THỐNG QUẢN LÝ NHÀ SÁCH TRỰC TUYẾN - HTTT03
+
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EFF6FF
+skinparam classBorderColor #2563EB
+skinparam classHeaderBackgroundColor #DBEAFE
+skinparam ArrowColor #475569
+skinparam packageStyle rectangle
+skinparam packageBorderColor #94A3B8
+skinparam linetype ortho
+
+hide circle
+
+' =====================================
+' 1. QUẢN LÝ TÀI KHOẢN
+' =====================================
+
+package "Accounts" #F8FAFC {
+
+    abstract class AbstractUser <<Django>> {
+        + username : String
+        + password : String
+        + first_name : String
+        + last_name : String
+        + is_staff : Boolean
+        + is_superuser : Boolean
+        + is_active : Boolean
+        + last_login : DateTime
+        + date_joined : DateTime
+        --
+        + set_password(raw_password)
+        + check_password(raw_password) : Boolean
+        + get_full_name() : String
+    }
+
+    class User {
+        + id : Integer
+        + email : String {unique}
+        + role : String = CUSTOMER
+        + phone : String
+        + address : Text
+        --
+        + __str__() : String
+    }
+}
+
+AbstractUser <|-- User
+
+' =====================================
+' 2. QUẢN LÝ DANH MỤC SÁCH
+' =====================================
+
+package "Catalog" #F8FAFC {
+
+    class Author {
+        + id : Integer
+        + name : String
+        + biography : Text
+        + birth_date : Date
+        + nationality : String
+        + created_at : DateTime
+        --
+        + __str__() : String
+    }
+
+    class Category {
+        + id : Integer
+        + name : String {unique}
+        + slug : String {unique}
+        + description : Text
+        + created_at : DateTime
+        --
+        + save(*args, **kwargs)
+        + __str__() : String
+    }
+
+    class Book {
+        + id : Integer
+        + title : String
+        + isbn : String {unique}
+        + authors : Author [0..*]
+        + category : Category
+        + description : Text
+        + publisher : String
+        + published_date : Date
+        + price : Decimal
+        + stock : Integer = 0
+        + cover_image : ImageField
+        + pages : Integer = 0
+        + language : String
+        + is_active : Boolean = true
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + __str__() : String
+    }
+}
+
+' =====================================
+' 3. QUẢN LÝ GIỎ HÀNG
+' =====================================
+
+package "Cart" #F8FAFC {
+
+    class Cart {
+        + id : Integer
+        + user : User
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + __str__() : String
+    }
+
+    class CartItem {
+        + id : Integer
+        + cart : Cart
+        + book : Book
+        + quantity : Integer = 1
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + __str__() : String
+    }
+}
+
+' =====================================
+' 4. QUẢN LÝ ĐƠN HÀNG
+' =====================================
+
+package "Orders" #F8FAFC {
+
+    class Order {
+        + id : Integer
+        + user : User
+        + status : String = PENDING
+        + total_amount : Decimal = 0
+        + shipping_address : Text
+        + phone : String
+        + note : Text
+        + cancel_reason : String
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + __str__() : String
+    }
+
+    class OrderItem {
+        + id : Integer
+        + order : Order
+        + book : Book
+        + quantity : Integer
+        + unit_price : Decimal
+        + /subtotal : Decimal
+        --
+        + __str__() : String
+    }
+}
+
+' =====================================
+' 5. QUẢN LÝ THANH TOÁN
+' =====================================
+
+package "Payments" #F8FAFC {
+
+    class Payment {
+        + id : Integer
+        + order : Order
+        + method : String = COD
+        + status : String = PENDING
+        + amount : Decimal
+        + transaction_ref : String
+        + created_at : DateTime
+        + paid_at : DateTime
+        --
+        + __str__() : String
+    }
+}
+
+' =====================================
+' 6. QUẢN LÝ ĐÁNH GIÁ
+' =====================================
+
+package "Reviews" #F8FAFC {
+
+    class Review {
+        + id : Integer
+        + user : User
+        + book : Book
+        + rating : Integer
+        + comment : Text
+        + created_at : DateTime
+        + updated_at : DateTime
+        --
+        + __str__() : String
+    }
+}
+
+' =====================================
+' 7. QUAN HỆ GIỮA CÁC LỚP
+' =====================================
+
+Category "1" -- "0..*" Book : phân loại
+
+Author "0..*" -- "0..*" Book : sáng tác
+
+User "1" *-- "0..1" Cart : sở hữu
+
+Cart "1" *-- "0..*" CartItem : chứa
+
+Book "1" -- "0..*" CartItem : tham chiếu
+
+User "1" -- "0..*" Order : đặt hàng
+
+Order "1" *-- "0..*" OrderItem : bao gồm
+
+Book "1" -- "0..*" OrderItem : tham chiếu
+
+Order "1" *-- "0..1" Payment : thanh toán
+
+User "1" -- "0..*" Review : viết
+
+Book "1" -- "0..*" Review : nhận
+
+' =====================================
+' 8. RÀNG BUỘC NGHIỆP VỤ
+' =====================================
+
+note right of User
+    ROLE_CHOICES:
+    - ADMIN
+    - CUSTOMER
+    - STAFF
+end note
+
+note right of Order
+    STATUS_CHOICES:
+    - PENDING
+    - CONFIRMED
+    - SHIPPING
+    - COMPLETED
+    - CANCELLED
+
+    Lý do hủy tối đa 500 ký tự.
+end note
+
+note bottom of OrderItem
+    subtotal = quantity * unit_price
+
+    Đây là thuộc tính tính toán,
+    không phải cột riêng trong SQL.
+end note
+
+note right of Payment
+    METHOD_CHOICES:
+    - COD
+    - BANK
+    - ONLINE
+
+    STATUS_CHOICES:
+    - PENDING
+    - SUCCESS
+    - FAILED
+    - REFUNDED
+end note
+
+note bottom of CartItem
+    UniqueConstraint:
+    (cart, book)
+end note
+
+note bottom of Review
+    UniqueConstraint:
+    (user, book)
+
+    CheckConstraint:
+    rating từ 1 đến 5.
+end note
+
+@enduml

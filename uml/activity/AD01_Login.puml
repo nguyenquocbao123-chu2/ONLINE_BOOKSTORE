@@ -1,0 +1,121 @@
+
+@startuml AD01_Login
+
+title SƠ ĐỒ HOẠT ĐỘNG - ĐĂNG NHẬP TÀI KHOẢN
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Người dùng|
+
+start
+
+:Mở trang đăng nhập;
+
+:Nhập tên đăng nhập và mật khẩu;
+
+:Nhấn nút đăng nhập;
+
+|Frontend ReactJS|
+
+:AuthContext.login();
+
+:Xóa phiên đăng nhập cũ;
+
+:Gửi POST /api/auth/login/;
+
+|Backend Django|
+
+:Kiểm tra giới hạn đăng nhập;
+
+if (Vượt giới hạn request?) then (Có)
+
+    :Trả về HTTP 429;
+
+    |Frontend ReactJS|
+
+    :Hiển thị thông báo thử lại sau;
+
+    stop
+
+else (Không)
+
+    |Backend Django|
+
+    :Truy vấn tài khoản;
+
+    :Kiểm tra mật khẩu;
+
+    if (Thông tin hợp lệ?) then (Có)
+
+        :Tạo Access Token;
+
+        :Tạo Refresh Token;
+
+        :Trả về HTTP 200;
+
+    else (Không)
+
+        :Trả về HTTP 401;
+
+        |Frontend ReactJS|
+
+        :Xóa thông tin phiên;
+
+        :Hiển thị lỗi đăng nhập;
+
+        stop
+
+    endif
+
+endif
+
+|Frontend ReactJS|
+
+:Lưu Access Token và Refresh Token;
+
+:Gửi GET /api/auth/me/;
+
+|Backend Django|
+
+:Xác thực JWT;
+
+if (Xác thực thành công?) then (Có)
+
+    :Trả về thông tin tài khoản và role;
+
+else (Không)
+
+    :Trả về lỗi xác thực;
+
+    |Frontend ReactJS|
+
+    :Xóa phiên nếu không thể khôi phục;
+
+    :Thông báo đăng nhập thất bại;
+
+    stop
+
+endif
+
+|Frontend ReactJS|
+
+:Lưu thông tin User vào LocalStorage;
+
+:Cập nhật AuthContext;
+
+:Thông báo đăng nhập thành công;
+
+|Người dùng|
+
+:Truy cập hệ thống theo quyền tài khoản;
+
+stop
+
+@enduml

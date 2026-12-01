@@ -1,0 +1,180 @@
+
+@startuml AD03_Cart
+
+title SƠ ĐỒ HOẠT ĐỘNG - QUẢN LÝ GIỎ HÀNG
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Khách hàng|
+
+start
+
+:Chọn thao tác với giỏ hàng;
+
+|Frontend ReactJS|
+
+if (Đã đăng nhập?) then (Có)
+
+    :Chuẩn bị yêu cầu API;
+
+else (Không)
+
+    :Yêu cầu đăng nhập;
+
+    stop
+
+endif
+
+|Backend Django|
+
+:Xác thực JWT;
+
+if (Xác thực hợp lệ?) then (Có)
+
+else (Không)
+
+    :Trả về lỗi xác thực;
+
+    stop
+
+endif
+
+if (Thao tác thêm sách?) then (Có)
+
+    :Nhận book_id và quantity;
+
+    if (Số lượng là số nguyên dương?) then (Có)
+
+    else (Không)
+
+        :Thông báo số lượng không hợp lệ;
+
+        stop
+
+    endif
+
+    :Tìm sách đang kinh doanh;
+
+    if (Sách tồn tại và đủ tồn kho?) then (Có)
+
+        :Lấy hoặc tạo Cart của User;
+
+        :Lấy hoặc tạo CartItem;
+
+        if (Sách đã có trong giỏ?) then (Có)
+
+            :Tính số lượng mới;
+
+            if (Vượt quá tồn kho?) then (Có)
+
+                :Thông báo vượt quá tồn kho;
+
+                stop
+
+            else (Không)
+
+                :Cập nhật quantity;
+
+            endif
+
+        else (Không)
+
+            :Giữ CartItem mới được tạo;
+
+        endif
+
+    else (Không)
+
+        :Thông báo sách không tồn tại\nhoặc không đủ số lượng;
+
+        stop
+
+    endif
+
+elseif (Thao tác cập nhật số lượng?) then (Có)
+
+    :Tìm Cart và CartItem thuộc User;
+
+    if (Tìm thấy CartItem?) then (Có)
+
+    else (Không)
+
+        :Trả về HTTP 404;
+
+        stop
+
+    endif
+
+    :Kiểm tra số lượng mới;
+
+    if (Số lượng hợp lệ và đủ tồn kho?) then (Có)
+
+        :Lưu quantity mới;
+
+    else (Không)
+
+        :Thông báo số lượng không hợp lệ;
+
+        stop
+
+    endif
+
+else (Xóa sản phẩm)
+
+    :Tìm CartItem thuộc giỏ hàng của User;
+
+    if (Tìm thấy CartItem?) then (Có)
+
+        :Xóa CartItem;
+
+    else (Không)
+
+        :Trả về HTTP 404;
+
+        stop
+
+    endif
+
+endif
+
+:Trả về kết quả thao tác;
+
+|Frontend ReactJS|
+
+:Cập nhật hoặc tải lại giỏ hàng;
+
+:Hiển thị số lượng và tổng tiền;
+
+note right
+    Thao tác giỏ hàng không
+    làm giảm tồn kho Book.
+end note
+
+|Khách hàng|
+
+:Xem giỏ hàng đã cập nhật;
+
+if (Tiến hành đặt hàng?) then (Có)
+
+    |Frontend ReactJS|
+
+    :Chuyển sang trang Checkout;
+
+else (Không)
+
+    |Khách hàng|
+
+    :Tiếp tục mua sắm;
+
+endif
+
+stop
+
+@enduml

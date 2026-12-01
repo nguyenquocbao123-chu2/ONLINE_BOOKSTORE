@@ -1,0 +1,103 @@
+
+@startuml AD02_Search
+
+title SƠ ĐỒ HOẠT ĐỘNG - TÌM KIẾM VÀ LỌC SÁCH
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Người dùng|
+
+start
+
+:Truy cập trang chủ;
+
+repeat
+
+    :Nhập từ khóa hoặc chọn bộ lọc;
+
+    :Chọn tiêu chí sắp xếp;
+
+    |Frontend ReactJS|
+
+    :Tạo query parameters;
+
+    :Gửi GET /api/books/;
+
+    |Backend Django|
+
+    :Khởi tạo QuerySet Book;
+
+    if (Là Admin hoặc Staff?) then (Có)
+
+        :Cho phép truy vấn toàn bộ sách;
+
+    else (Không)
+
+        :Chỉ lấy sách is_active=True;
+
+    endif
+
+    if (Có từ khóa tìm kiếm?) then (Có)
+
+        :Áp dụng SearchFilter hoặc BookFilter;
+
+        note right
+            Tên sách: icontains
+            Tác giả: icontains
+            ISBN riêng: iexact
+        end note
+
+    endif
+
+    if (Có bộ lọc nâng cao?) then (Có)
+
+        :Lọc theo thể loại, ngôn ngữ,\nkhoảng giá và tồn kho;
+
+    endif
+
+    :Áp dụng OrderingFilter;
+
+    :Thực thi truy vấn Django ORM;
+
+    :Phân trang kết quả;
+
+    :Serialize dữ liệu sách;
+
+    :Trả về JSON;
+
+    |Frontend ReactJS|
+
+    if (Có kết quả phù hợp?) then (Có)
+
+        :Hiển thị danh sách sách;
+
+        :Hiển thị thông tin phân trang;
+
+    else (Không)
+
+        :Thông báo không tìm thấy sách;
+
+    endif
+
+    |Người dùng|
+
+repeat while (Tiếp tục tìm kiếm hoặc đổi trang?) is (Có) not (Không)
+
+if (Chọn xem một đầu sách?) then (Có)
+
+    |Frontend ReactJS|
+
+    :Chuyển sang trang chi tiết sách;
+
+endif
+
+stop
+
+@enduml

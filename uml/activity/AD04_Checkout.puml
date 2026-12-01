@@ -1,0 +1,277 @@
+
+@startuml AD04_Checkout
+
+title SƠ ĐỒ HOẠT ĐỘNG - ĐẶT HÀNG VÀ THANH TOÁN
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Khách hàng|
+
+start
+
+:Chọn sản phẩm muốn mua;
+
+if (Mua ngay?) then (Có)
+
+    :Chọn số lượng sách;
+
+    |Frontend ReactJS|
+
+    :Tải thông tin Book;
+
+else (Mua từ giỏ)
+
+    |Frontend ReactJS|
+
+    :Tải thông tin Cart;
+
+endif
+
+if (Đã đăng nhập và tải dữ liệu thành công?) then (Có)
+
+    :Hiển thị trang Checkout;
+
+else (Không)
+
+    :Yêu cầu đăng nhập hoặc báo lỗi;
+
+    stop
+
+endif
+
+|Khách hàng|
+
+:Nhập địa chỉ giao hàng;
+
+:Nhập số điện thoại và ghi chú;
+
+:Chọn COD, BANK hoặc ONLINE;
+
+:Nhấn xác nhận đặt hàng;
+
+|Frontend ReactJS|
+
+if (Thông tin đầy đủ và có sản phẩm?) then (Có)
+
+    :Gửi yêu cầu tạo đơn hàng;
+
+else (Không)
+
+    :Hiển thị thông báo lỗi;
+
+    stop
+
+endif
+
+|Backend Django|
+
+:Xác thực JWT và kiểm tra dữ liệu;
+
+if (Yêu cầu hợp lệ?) then (Có)
+
+else (Không)
+
+    :Từ chối yêu cầu;
+
+    stop
+
+endif
+
+partition "Tạo đơn trong transaction.atomic()" {
+
+    if (Đặt hàng từ giỏ?) then (Có)
+
+        :Lấy CartItem của User;
+
+        if (Giỏ hàng có sản phẩm?) then (Có)
+
+        else (Không)
+
+            :Thông báo giỏ hàng trống;
+
+            stop
+
+        endif
+
+        while (Còn sản phẩm cần kiểm tra?) is (Có)
+
+            :Đọc giá và tồn kho hiện tại;
+
+            if (Sách hoạt động và đủ tồn kho?) then (Có)
+
+                :Cộng giá trị sản phẩm vào tổng tiền;
+
+            else (Không)
+
+                :Thông báo sản phẩm không hợp lệ;
+
+                stop
+
+            endif
+
+        endwhile (Không)
+
+        :Tạo Order PENDING;
+
+        while (Còn sản phẩm cần lưu?) is (Có)
+
+            :Tạo OrderItem;
+
+            :Giảm tồn kho Book;
+
+        endwhile (Không)
+
+        :Tạo Payment PENDING;
+
+        :Xóa các CartItem;
+
+    else (Mua ngay)
+
+        :Tìm Book đang kinh doanh;
+
+        :Cập nhật tồn kho có điều kiện;
+
+        if (Cập nhật thành công?) then (Có)
+
+            :Tính tổng tiền từ giá trong database;
+
+            :Tạo Order PENDING;
+
+            :Tạo OrderItem;
+
+            :Tạo Payment PENDING;
+
+        else (Không)
+
+            :Thông báo không đủ tồn kho;
+
+            stop
+
+        endif
+
+    endif
+
+}
+
+:Trả về HTTP 201 Created;
+
+|Frontend ReactJS|
+
+if (Phương thức COD?) then (Có)
+
+    :Thông báo đặt hàng thành công;
+
+    :Chuyển đến MyOrders;
+
+    |Khách hàng|
+
+    :Chờ xác nhận và nhận hàng;
+
+    stop
+
+else (BANK hoặc ONLINE)
+
+    |Frontend ReactJS|
+
+    :Chuyển đến trang Payment;
+
+endif
+
+repeat
+
+    |Khách hàng|
+
+    :Chọn kết quả thanh toán giả lập;
+
+    |Frontend ReactJS|
+
+    :Gửi POST payments/id/simulate/;
+
+    |Backend Django|
+
+    :Kiểm tra quyền sở hữu Payment;
+
+    if (Đã thanh toán SUCCESS?) then (Có)
+
+        :Trả về Payment hiện tại;
+
+        |Frontend ReactJS|
+
+        :Hiển thị đã thanh toán;
+
+        stop
+
+    endif
+
+    |Backend Django|
+
+    if (Order PENDING và Payment hợp lệ?) then (Có)
+
+        :Tạo mã giao dịch SIM;
+
+        :Cập nhật Payment có điều kiện;
+
+        if (Cập nhật thành công?) then (Có)
+
+        else (Không)
+
+            :Trả về HTTP 409;
+
+            stop
+
+        endif
+
+    else (Không)
+
+        :Từ chối thanh toán;
+
+        stop
+
+    endif
+
+    if (Kết quả SUCCESS?) then (Có)
+
+        :Payment.status = SUCCESS;
+
+        :Ghi nhận paid_at;
+
+        |Frontend ReactJS|
+
+        :Hiển thị thanh toán thành công;
+
+        |Khách hàng|
+
+        :Chờ nhà sách xác nhận đơn;
+
+        stop
+
+    else (FAILED)
+
+        |Backend Django|
+
+        :Payment.status = FAILED;
+
+        :paid_at = null;
+
+        |Frontend ReactJS|
+
+        :Hiển thị thanh toán thất bại;
+
+    endif
+
+    |Khách hàng|
+
+repeat while (Muốn thử thanh toán lại?) is (Có) not (Không)
+
+:Kết thúc lần thanh toán hiện tại;
+
+stop
+
+@enduml

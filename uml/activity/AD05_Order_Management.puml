@@ -1,0 +1,221 @@
+
+@startuml AD05_Order_Management
+
+title SƠ ĐỒ HOẠT ĐỘNG - QUẢN LÝ VÀ HỦY ĐƠN HÀNG
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Admin / Staff|
+
+start
+
+:Truy cập trang quản lý đơn hàng;
+
+|Backend Django|
+
+:Kiểm tra xác thực và quyền quản trị;
+
+if (Có quyền Admin hoặc Staff?) then (Có)
+
+    :Truy vấn danh sách đơn hàng;
+
+else (Không)
+
+    :Từ chối truy cập;
+
+    stop
+
+endif
+
+|Frontend ReactJS|
+
+:Hiển thị danh sách đơn hàng;
+
+|Admin / Staff|
+
+:Chọn đơn hàng cần xử lý;
+
+:Chọn trạng thái mới;
+
+if (Chọn CANCELLED?) then (Có)
+
+    |Frontend ReactJS|
+
+    :Mở CancelOrderModal;
+
+    |Admin / Staff|
+
+    :Nhập lý do hủy đơn;
+
+    |Frontend ReactJS|
+
+    if (Lý do hợp lệ?) then (Có)
+
+    else (Không)
+
+        :Yêu cầu nhập lý do hợp lệ;
+
+        stop
+
+    endif
+
+endif
+
+|Admin / Staff|
+
+if (Xác nhận thao tác?) then (Có)
+
+else (Không)
+
+    :Hủy thao tác cập nhật;
+
+    stop
+
+endif
+
+|Frontend ReactJS|
+
+:Gửi PATCH orders/id/status/;
+
+|Backend Django|
+
+:Kiểm tra JWT và quyền quản trị;
+
+:Truy vấn Order theo ID;
+
+:Kiểm tra OrderStatusSerializer;
+
+if (Dữ liệu hợp lệ?) then (Có)
+
+else (Không)
+
+    :Trả về HTTP 400;
+
+    stop
+
+endif
+
+:Kiểm tra allowed_transitions;
+
+note right
+    PENDING -> CONFIRMED
+    PENDING -> CANCELLED
+    CONFIRMED -> SHIPPING
+    CONFIRMED -> CANCELLED
+    SHIPPING -> COMPLETED
+end note
+
+if (Được phép chuyển trạng thái?) then (Có)
+
+else (Không)
+
+    :Thông báo trạng thái không hợp lệ;
+
+    stop
+
+endif
+
+:Truy vấn Payment của Order;
+
+if (Payment tồn tại?) then (Có)
+
+else (Không)
+
+    :Thông báo thiếu dữ liệu thanh toán;
+
+    stop
+
+endif
+
+if (Không phải hủy đơn và là đơn trả trước?) then (Có)
+
+    if (Payment.status = SUCCESS?) then (Có)
+
+    else (Không)
+
+        :Thông báo khách hàng chưa thanh toán;
+
+        stop
+
+    endif
+
+endif
+
+partition "Cập nhật đơn hàng" {
+
+    :Cập nhật Order có điều kiện;
+
+    if (Cập nhật thành công?) then (Có)
+
+    else (Không)
+
+        :Trả về HTTP 409 Conflict;
+
+        stop
+
+    endif
+
+    if (Trạng thái mới CANCELLED?) then (Có)
+
+        :Lưu lý do hủy đơn;
+
+        while (Còn OrderItem?) is (Có)
+
+            :Hoàn lại số lượng sách vào kho;
+
+        endwhile (Không)
+
+        :Đọc lại Payment;
+
+        if (Payment.status = SUCCESS?) then (Có)
+
+            :Payment.status = REFUNDED;
+
+        else (Không)
+
+            :Payment.status = FAILED;
+
+        endif
+
+        :Lưu trạng thái Payment;
+
+    elseif (COMPLETED và COD chưa SUCCESS?) then (Có)
+
+        :Payment.status = SUCCESS;
+
+        :Ghi nhận thời gian thanh toán;
+
+        :Tạo mã giao dịch COD;
+
+        :Lưu Payment;
+
+    else (Trạng thái khác)
+
+        :Giữ nguyên thông tin thanh toán;
+
+    endif
+
+}
+
+:Trả về HTTP 200;
+
+|Frontend ReactJS|
+
+:Hiển thị thông báo thành công;
+
+:Tải lại danh sách đơn hàng;
+
+|Admin / Staff|
+
+:Xem trạng thái đã cập nhật;
+
+stop
+
+@enduml

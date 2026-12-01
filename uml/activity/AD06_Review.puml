@@ -1,0 +1,203 @@
+
+@startuml AD06_Review
+
+title SƠ ĐỒ HOẠT ĐỘNG - ĐÁNH GIÁ SẢN PHẨM
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #2563EB
+skinparam activityDiamondBackgroundColor #FFFBEB
+skinparam activityDiamondBorderColor #D97706
+skinparam ArrowColor #475569
+
+|Khách hàng|
+
+start
+
+:Truy cập trang chi tiết sách;
+
+|Frontend ReactJS|
+
+:Tải danh sách đánh giá;
+
+:Hiển thị điểm đánh giá và bình luận;
+
+|Khách hàng|
+
+:Muốn viết đánh giá;
+
+|Frontend ReactJS|
+
+if (Đã đăng nhập?) then (Có)
+
+    :Kiểm tra điều kiện đánh giá;
+
+else (Không)
+
+    :Yêu cầu đăng nhập;
+
+    stop
+
+endif
+
+|Backend Django|
+
+:Kiểm tra JWT;
+
+:Kiểm tra sách đang kinh doanh;
+
+if (Sách hợp lệ?) then (Có)
+
+else (Không)
+
+    :Từ chối đánh giá;
+
+    stop
+
+endif
+
+:Kiểm tra lịch sử mua sách;
+
+if (Có đơn hàng COMPLETED chứa sách?) then (Có)
+
+    :Kiểm tra đánh giá đã tồn tại;
+
+else (Không)
+
+    |Frontend ReactJS|
+
+    :Thông báo cần mua và nhận sách\ntrước khi đánh giá;
+
+    stop
+
+endif
+
+|Backend Django|
+
+if (Đã đánh giá sách này?) then (Có)
+
+    |Frontend ReactJS|
+
+    :Hiển thị đánh giá hiện tại;
+
+    |Khách hàng|
+
+    if (Muốn chỉnh sửa?) then (Có)
+
+        :Nhập nội dung hoặc số sao mới;
+
+        |Frontend ReactJS|
+
+        :Gửi PATCH reviews/id/;
+
+        |Backend Django|
+
+        :Kiểm tra quyền sở hữu,\nrating và comment;
+
+        if (Dữ liệu hợp lệ?) then (Có)
+
+            :Cập nhật Review;
+
+        else (Không)
+
+            :Thông báo lỗi;
+
+            stop
+
+        endif
+
+    elseif (Muốn xóa đánh giá?) then (Có)
+
+        |Frontend ReactJS|
+
+        :Gửi DELETE reviews/id/;
+
+        |Backend Django|
+
+        :Kiểm tra quyền sở hữu Review;
+
+        if (Có quyền?) then (Có)
+
+            :Xóa Review;
+
+        else (Không)
+
+            :Từ chối yêu cầu;
+
+            stop
+
+        endif
+
+    else (Không)
+
+        stop
+
+    endif
+
+else (Chưa đánh giá)
+
+    |Frontend ReactJS|
+
+    :Hiển thị biểu mẫu đánh giá;
+
+    |Khách hàng|
+
+    :Chọn số sao từ 1 đến 5;
+
+    :Nhập nội dung bình luận;
+
+    :Gửi đánh giá;
+
+    |Frontend ReactJS|
+
+    :Gửi POST /api/reviews/;
+
+    |Backend Django|
+
+    :Kiểm tra ReviewSerializer;
+
+    :Kiểm tra lại sách, lịch sử mua\nvà đánh giá trùng;
+
+    if (Dữ liệu hợp lệ?) then (Có)
+
+        :Lưu Review trong transaction;
+
+        if (Lưu thành công?) then (Có)
+
+            :Trả về HTTP 201;
+
+        else (Không)
+
+            :Thông báo lỗi lưu đánh giá;
+
+            stop
+
+        endif
+
+    else (Không)
+
+        :Trả về HTTP 400;
+
+        stop
+
+    endif
+
+endif
+
+|Frontend ReactJS|
+
+:Tải lại danh sách đánh giá;
+
+:Cập nhật điểm đánh giá tổng hợp;
+
+:Hiển thị kết quả;
+
+|Khách hàng|
+
+:Xem kết quả đánh giá;
+
+stop
+
+@enduml

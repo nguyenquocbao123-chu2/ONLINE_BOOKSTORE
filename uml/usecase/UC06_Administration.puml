@@ -1,0 +1,117 @@
+
+@startuml UC06_Administration
+
+title USE CASE - QUẢN TRỊ HỆ THỐNG NHÀ SÁCH
+
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+skinparam ArrowColor #475569
+
+actor "Người quản lý" as Manager
+actor "Nhân viên kho" as Staff
+actor "Quản trị viên" as Admin
+
+Manager <|-- Staff
+Manager <|-- Admin
+
+rectangle "Quản trị ONLINE_BOOKSTORE" {
+
+    package "Quản lý danh mục" {
+
+        usecase "Xem danh sách sách" as BookList
+        usecase "Thêm sách" as BookAdd
+        usecase "Sửa thông tin sách" as BookEdit
+        usecase "Ngừng / mở bán sách" as BookActive
+        usecase "Xóa sách qua API" as BookDelete
+
+        usecase "Xem danh sách tác giả" as AuthorList
+        usecase "Thêm tác giả" as AuthorAdd
+        usecase "Sửa tác giả" as AuthorEdit
+        usecase "Xóa tác giả" as AuthorDelete
+
+        usecase "Xem danh sách thể loại" as CatList
+        usecase "Thêm thể loại" as CatAdd
+        usecase "Sửa thể loại" as CatEdit
+        usecase "Xóa thể loại" as CatDelete
+    }
+
+    package "Quản lý đơn hàng" {
+
+        usecase "Xem danh sách đơn hàng" as Orders
+        usecase "Cập nhật trạng thái\nđơn hàng" as Status
+
+        usecase "Xác nhận đơn hàng" as Confirm
+        usecase "Chuyển sang đang giao" as Shipping
+        usecase "Hoàn thành đơn hàng" as Complete
+        usecase "Hủy đơn hàng" as Cancel
+
+        usecase "Nhập lý do hủy" as Reason
+        usecase "Hoàn lại tồn kho" as Restore
+        usecase "Cập nhật trạng thái\nthanh toán khi hủy" as PayStatus
+        usecase "Hoàn tiền giả lập" as Refund
+        usecase "Ghi nhận thanh toán COD" as COD
+    }
+
+    package "Thống kê và báo cáo" {
+
+        usecase "Xem Dashboard" as Dashboard
+        usecase "Thống kê tồn kho" as Inventory
+        usecase "Báo cáo doanh thu" as Revenue
+    }
+}
+
+Manager -- BookList
+Manager -- BookAdd
+Manager -- BookEdit
+Manager -- BookActive
+
+Manager -- AuthorList
+Manager -- AuthorAdd
+Manager -- AuthorEdit
+
+Manager -- CatList
+Manager -- CatAdd
+Manager -- CatEdit
+
+Admin -- BookDelete
+Admin -- AuthorDelete
+Admin -- CatDelete
+
+Manager -- Orders
+Manager -- Status
+
+Status <|-- Confirm
+Status <|-- Shipping
+Status <|-- Complete
+Status <|-- Cancel
+
+Cancel ..> Reason : <<include>>
+Cancel ..> Restore : <<include>>
+Cancel ..> PayStatus : <<include>>
+
+Refund ..> PayStatus : <<extend>>\n[Đã thanh toán]
+
+COD ..> Complete : <<extend>>\n[Đơn COD chưa thu tiền]
+
+Manager -- Dashboard
+Manager -- Inventory
+Manager -- Revenue
+
+note bottom of Cancel
+    Chỉ được hủy đơn đang
+    PENDING hoặc CONFIRMED.
+    Bắt buộc nhập lý do hủy.
+end note
+
+note bottom of BookDelete
+    Không xóa sách đã phát sinh
+    chi tiết đơn hàng.
+end note
+
+@enduml

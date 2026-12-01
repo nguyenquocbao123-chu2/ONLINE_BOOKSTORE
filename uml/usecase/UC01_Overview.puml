@@ -1,0 +1,89 @@
+
+@startuml UC01_Overview
+
+title SƠ ĐỒ USE CASE TỔNG QUÁT\nHỆ THỐNG QUẢN LÝ NHÀ SÁCH TRỰC TUYẾN
+
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam packageStyle rectangle
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+skinparam actorBorderColor #334155
+skinparam ArrowColor #475569
+
+actor "Người dùng" as User
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+actor "Nhân viên kho" as Staff
+actor "Quản trị viên" as Admin
+actor "Người quản lý" as Manager
+
+User <|-- Guest
+User <|-- Customer
+User <|-- Manager
+
+Manager <|-- Staff
+Manager <|-- Admin
+
+rectangle "ONLINE_BOOKSTORE" {
+
+    usecase "Xem danh mục sách" as UC01
+    usecase "Tìm kiếm và lọc sách" as UC02
+    usecase "Xem chi tiết sách" as UC03
+    usecase "Đăng ký tài khoản" as UC04
+    usecase "Đăng nhập" as UC05
+    usecase "Đăng xuất" as UC06
+    usecase "Quản lý giỏ hàng" as UC07
+    usecase "Đặt hàng" as UC08
+    usecase "Thanh toán giả lập" as UC09
+    usecase "Theo dõi đơn hàng" as UC10
+    usecase "Quản lý đánh giá" as UC11
+    usecase "Xem đánh giá sách" as UC12
+
+    usecase "Quản lý sách" as UC13
+    usecase "Quản lý tác giả" as UC14
+    usecase "Quản lý thể loại" as UC15
+    usecase "Quản lý đơn hàng" as UC16
+    usecase "Quản lý tồn kho" as UC17
+    usecase "Báo cáo doanh thu" as UC18
+    usecase "Xem Dashboard" as UC19
+
+    usecase "Xóa dữ liệu danh mục\nqua API" as UC20
+}
+
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC12
+
+Guest -- UC04
+Guest -- UC05
+User -- UC05
+
+Customer -- UC06
+Customer -- UC07
+Customer -- UC08
+Customer -- UC09
+Customer -- UC10
+Customer -- UC11
+
+Manager -- UC06
+Manager -- UC13
+Manager -- UC14
+Manager -- UC15
+Manager -- UC16
+Manager -- UC17
+Manager -- UC18
+Manager -- UC19
+
+Admin -- UC20
+
+note right of UC09
+    Thanh toán mô phỏng,
+    không giao dịch tiền thật.
+end note
+
+@enduml

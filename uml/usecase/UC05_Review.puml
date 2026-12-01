@@ -1,0 +1,61 @@
+
+@startuml UC05_Review
+
+title USE CASE - ĐÁNH GIÁ SẢN PHẨM
+
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+
+actor "Người dùng" as User
+actor "Khách hàng" as Customer
+
+User <|-- Customer
+
+rectangle "Đánh giá sản phẩm" {
+
+    usecase "Xem danh sách đánh giá" as List
+    usecase "Xem điểm đánh giá\ntổng hợp" as Summary
+
+    usecase "Viết đánh giá" as Create
+    usecase "Chọn số sao" as Rating
+    usecase "Nhập nội dung đánh giá" as Comment
+
+    usecase "Kiểm tra điều kiện\nđánh giá" as Eligibility
+    usecase "Kiểm tra đơn hàng\nđã hoàn thành" as Purchased
+    usecase "Kiểm tra đánh giá trùng" as Duplicate
+
+    usecase "Sửa đánh giá" as Edit
+    usecase "Xóa đánh giá" as Delete
+    usecase "Kiểm tra quyền sở hữu" as Owner
+}
+
+User -- List
+User -- Summary
+
+Customer -- Create
+Customer -- Edit
+Customer -- Delete
+
+Create ..> Eligibility : <<include>>
+Create ..> Rating : <<include>>
+
+Comment ..> Create : <<extend>>
+
+Eligibility ..> Purchased : <<include>>
+Eligibility ..> Duplicate : <<include>>
+
+Edit ..> Owner : <<include>>
+Delete ..> Owner : <<include>>
+
+note bottom of Create
+    Khách hàng phải có đơn hàng
+    đã hoàn thành chứa sách này.
+    Mỗi khách hàng chỉ có một
+    đánh giá cho mỗi đầu sách.
+end note
+
+@enduml

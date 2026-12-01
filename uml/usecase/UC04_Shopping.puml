@@ -1,0 +1,90 @@
+
+@startuml UC04_Shopping
+
+title USE CASE - GIỎ HÀNG, ĐẶT HÀNG VÀ THANH TOÁN
+
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+
+actor "Khách hàng" as Customer
+
+rectangle "Mua sách trực tuyến" {
+
+    usecase "Xem giỏ hàng" as Cart
+    usecase "Thêm sách vào giỏ" as Add
+    usecase "Cập nhật số lượng" as Update
+    usecase "Xóa sách khỏi giỏ" as Remove
+
+    usecase "Đặt hàng" as Order
+    usecase "Đặt hàng từ giỏ" as Checkout
+    usecase "Mua ngay" as BuyNow
+
+    usecase "Nhập thông tin giao hàng" as Address
+    usecase "Kiểm tra tồn kho" as Stock
+    usecase "Tính tổng tiền" as Total
+    usecase "Chọn phương thức\nthanh toán" as Method
+    usecase "Tạo đơn hàng" as Create
+    usecase "Trừ tồn kho" as Reduce
+    usecase "Tạo thông tin thanh toán" as InitPayment
+    usecase "Làm trống giỏ hàng" as Clear
+
+    usecase "Thanh toán giả lập" as Pay
+    usecase "Chuyển khoản giả lập" as Bank
+    usecase "Thanh toán Online giả lập" as Online
+    usecase "Thử lại thanh toán" as Retry
+
+    usecase "Xem lịch sử đơn hàng" as History
+    usecase "Xem trạng thái đơn hàng" as Status
+    usecase "Xem lý do hủy đơn hàng" as Reason
+}
+
+Customer -- Cart
+Customer -- Add
+Customer -- Update
+Customer -- Remove
+
+Customer -- Checkout
+Customer -- BuyNow
+
+Order <|-- Checkout
+Order <|-- BuyNow
+
+Order ..> Address : <<include>>
+Order ..> Stock : <<include>>
+Order ..> Total : <<include>>
+Order ..> Method : <<include>>
+Order ..> Create : <<include>>
+
+Create ..> Reduce : <<include>>
+Create ..> InitPayment : <<include>>
+
+Checkout ..> Clear : <<include>>
+
+Customer -- Pay
+
+Pay <|-- Bank
+Pay <|-- Online
+
+Retry ..> Pay : <<extend>>\n[Thanh toán thất bại]
+
+Customer -- History
+History ..> Status : <<include>>
+
+Reason ..> History : <<extend>>\n[Đơn đã hủy]
+
+note bottom of Method
+    Hỗ trợ COD, BANK, ONLINE.
+    COD được ghi nhận thanh toán
+    khi đơn hàng hoàn thành.
+end note
+
+note bottom of Order
+    Tiền điều kiện:
+    Khách hàng đã đăng nhập.
+end note
+
+@enduml

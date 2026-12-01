@@ -1,0 +1,56 @@
+
+@startuml UC03_Book_Search
+
+title USE CASE - TÌM KIẾM VÀ TRA CỨU SÁCH
+
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+
+actor "Người dùng" as User
+
+rectangle "Tra cứu sách" {
+
+    usecase "Xem danh sách sách" as List
+    usecase "Tìm kiếm sách" as Search
+
+    usecase "Tìm theo tên sách" as Title
+    usecase "Tìm theo tác giả" as Author
+    usecase "Tìm theo ISBN" as ISBN
+
+    usecase "Lọc sách" as Filter
+    usecase "Lọc theo thể loại" as Category
+    usecase "Lọc theo khoảng giá" as Price
+    usecase "Lọc theo tồn kho" as Stock
+
+    usecase "Sắp xếp sách" as Sort
+    usecase "Chuyển trang" as Pagination
+    usecase "Xem chi tiết sách" as Detail
+    usecase "Xem đánh giá sách" as Review
+}
+
+User -- List
+User -- Search
+User -- Filter
+User -- Sort
+User -- Pagination
+User -- Detail
+User -- Review
+
+Search <|-- Title
+Search <|-- Author
+Search <|-- ISBN
+
+Category ..> Filter : <<extend>>
+Price ..> Filter : <<extend>>
+Stock ..> Filter : <<extend>>
+
+Search ..> List : <<extend>>
+Filter ..> List : <<extend>>
+Sort ..> List : <<extend>>
+Pagination ..> List : <<extend>>
+
+@enduml

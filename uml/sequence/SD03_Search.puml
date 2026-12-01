@@ -1,0 +1,103 @@
+
+@startuml SD03_Search
+
+title SƠ ĐỒ TUẦN TỰ - TÌM KIẾM VÀ LỌC SÁCH
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Người dùng" as User
+boundary "Home.jsx" as UI
+participant "Axios" as Axios
+control "BookViewSet" as API
+participant "BookFilter / SearchFilter" as Filter
+participant "BookSerializer" as Serializer
+database "SQLite" as DB
+
+User -> UI : Truy cập trang chủ
+
+UI -> Axios : GET books/
+Axios -> API : GET /api/books/?is_active=true
+
+API -> API : get_queryset()
+
+API -> DB : Truy vấn danh sách sách
+DB --> API : Danh sách sách
+
+API -> Serializer : Chuyển dữ liệu sang JSON
+Serializer --> API : Dữ liệu sách
+
+API --> Axios : HTTP 200
+Axios --> UI : Danh sách sách
+
+UI --> User : Hiển thị danh mục sách
+
+== Tìm kiếm nâng cao ==
+
+User -> UI : Nhập từ khóa tìm kiếm
+
+User -> UI : Chọn tiêu chí lọc\nvà sắp xếp
+
+UI -> UI : Tạo query parameters
+
+UI -> Axios : GET books/ với params
+
+Axios -> API : GET /api/books/?title=...&category=...
+
+API -> API : get_queryset()
+
+API -> Filter : Áp dụng điều kiện lọc
+
+note right of Filter
+    title: icontains
+    author: icontains
+    isbn: iexact
+    min_price: gte
+    max_price: lte
+    in_stock: Boolean
+    category, language
+    search, ordering
+end note
+
+Filter --> API : QuerySet đã lọc
+
+API -> DB : Thực thi truy vấn ORM\nvà phân trang
+
+DB --> API : Kết quả tìm kiếm
+
+API -> Serializer : Serialize danh sách sách
+Serializer --> API : JSON
+
+API --> Axios : HTTP 200\ncount, next, previous, results
+
+Axios --> UI : Dữ liệu kết quả
+
+alt Có sách phù hợp
+
+    UI --> User : Hiển thị danh sách sách
+
+else Không có sách phù hợp
+
+    UI --> User : Thông báo không tìm thấy sách
+
+end
+
+opt Người dùng chuyển trang
+
+    User -> UI : Chọn trang tiếp theo
+    UI -> Axios : GET books/?page=n
+    Axios -> API : Request với bộ lọc hiện tại
+    API -> DB : Truy vấn trang được chọn
+    DB --> API : Dữ liệu sách
+    API --> Axios : HTTP 200
+    Axios --> UI : Kết quả trang mới
+    UI --> User : Cập nhật danh sách
+
+end
+
+@enduml

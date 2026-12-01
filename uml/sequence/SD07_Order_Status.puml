@@ -1,0 +1,185 @@
+
+@startuml SD07_Order_Status
+
+title SƠ ĐỒ TUẦN TỰ - CẬP NHẬT TRẠNG THÁI VÀ HỦY ĐƠN HÀNG
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Admin / Staff" as Manager
+boundary "AdminOrders.jsx" as UI
+boundary "CancelOrderModal" as Modal
+participant "Axios" as Axios
+control "UpdateOrderStatusView" as API
+participant "OrderStatusSerializer" as Serializer
+database "SQLite" as DB
+
+Manager -> UI : Chọn trạng thái mới
+
+alt Trạng thái CANCELLED
+
+    UI -> Modal : Mở hộp thoại hủy đơn
+
+    Modal --> Manager : Yêu cầu nhập lý do hủy
+
+    Manager -> Modal : Nhập lý do và xác nhận
+
+    Modal -> UI : cancel_reason
+
+else Trạng thái khác
+
+    UI --> Manager : Yêu cầu xác nhận cập nhật
+
+    Manager -> UI : Đồng ý
+
+end
+
+UI -> Axios : PATCH orders/{id}/status/\nstatus, cancel_reason nếu hủy
+
+Axios -> API : PATCH /api/orders/{id}/status/\nBearer Access Token
+
+API -> API : IsAuthenticated\nIsStaffOrAdmin
+
+alt Không có quyền truy cập
+
+    API --> Axios : HTTP 401 hoặc 403
+
+else Có quyền quản trị
+
+    group transaction.atomic()
+
+        API -> DB : Tìm Order theo ID
+
+        DB --> API : Order
+
+        API -> Serializer : is_valid()
+
+        Serializer -> Serializer : Kiểm tra status\nvà cancel_reason
+
+        Serializer --> API : Kết quả kiểm tra
+
+        API -> API : Kiểm tra allowed_transitions
+
+        API -> DB : Lấy Payment của Order
+
+        DB --> API : Payment
+
+        API -> API : Kiểm tra điều kiện thanh toán
+
+        alt Dữ liệu hoặc trạng thái không hợp lệ
+
+            API --> Axios : HTTP 400
+
+        else Thỏa điều kiện cập nhật
+
+            API -> DB : UPDATE Order\nWHERE id và status cũ khớp
+
+            DB --> API : Số bản ghi cập nhật
+
+            alt Order đã thay đổi
+
+                API --> Axios : HTTP 409 Conflict
+
+            else Cập nhật thành công
+
+                alt new_status = CANCELLED
+
+                    loop Mỗi OrderItem
+
+                        API -> DB : UPDATE Book\nstock = F(stock) + quantity
+
+                    end
+
+                    API -> DB : Đọc lại Payment
+
+                    DB --> API : Payment hiện tại
+
+                    alt Payment.status = SUCCESS
+
+                        API -> DB : Payment.status = REFUNDED
+
+                    else Chưa thanh toán thành công
+
+                        API -> DB : Payment.status = FAILED
+
+                    end
+
+                else new_status = COMPLETED\nvà COD chưa SUCCESS
+
+                    API -> DB : Payment.status = SUCCESS\npaid_at, transaction_ref
+
+                else Các trạng thái hợp lệ khác
+
+                    note over API, DB
+                        Không thay đổi tồn kho
+                        hoặc trạng thái thanh toán.
+                    end note
+
+                end
+
+                API -> DB : order.refresh_from_db()
+
+                DB --> API : Order đã cập nhật
+
+                API --> Axios : HTTP 200\nstatus, cancel_reason, payment
+
+            end
+
+        end
+
+    end
+
+end
+
+Axios --> UI : Kết quả cập nhật
+
+alt Thành công
+
+    UI --> Manager : Toast thông báo thành công
+
+    UI -> Axios : GET orders/manage/
+
+    Axios -> DB : Truy xuất qua API quản lý đơn
+
+    DB --> Axios : Danh sách đơn đã cập nhật
+
+    Axios --> UI : Dữ liệu đơn hàng
+
+else Thất bại
+
+    UI --> Manager : Hiển thị thông báo lỗi
+
+end
+
+== Khách hàng xem lý do hủy ==
+
+actor "Khách hàng" as Customer
+boundary "MyOrders.jsx" as MyOrders
+control "MyOrdersView" as MyAPI
+
+Customer -> MyOrders : Xem lịch sử đơn hàng
+
+MyOrders -> Axios : GET orders/my-orders/
+
+Axios -> MyAPI : GET /api/orders/my-orders/
+
+MyAPI -> DB : Lấy Order thuộc request.user
+
+DB --> MyAPI : Danh sách Order và Payment
+
+MyAPI --> Axios : HTTP 200 + Orders
+
+Axios --> MyOrders : Dữ liệu đơn hàng
+
+opt Order.status = CANCELLED
+
+    MyOrders --> Customer : Hiển thị lý do hủy đơn hàng
+
+end
+
+@enduml

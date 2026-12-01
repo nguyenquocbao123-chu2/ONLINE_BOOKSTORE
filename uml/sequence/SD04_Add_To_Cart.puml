@@ -1,0 +1,130 @@
+
+@startuml SD04_Add_To_Cart
+
+title SƠ ĐỒ TUẦN TỰ - THÊM SÁCH VÀO GIỎ HÀNG
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Khách hàng" as Customer
+boundary "Giao diện sách" as UI
+participant "Axios" as Axios
+control "AddToCartView" as API
+participant "CartSerializer" as Serializer
+database "SQLite" as DB
+
+Customer -> UI : Chọn sách và số lượng
+Customer -> UI : Nhấn thêm vào giỏ hàng
+
+UI -> Axios : POST cart/add/\nbook, quantity
+
+Axios -> API : POST /api/cart/add/\nBearer Access Token
+
+API -> API : Xác thực JWT
+
+alt Chưa đăng nhập hoặc JWT không hợp lệ
+
+    API --> Axios : HTTP 401
+    Axios --> UI : Lỗi xác thực
+    UI --> Customer : Yêu cầu đăng nhập nếu cần
+
+else Đã xác thực
+
+    API -> API : Kiểm tra quantity
+
+    alt Số lượng không hợp lệ
+
+        API --> Axios : HTTP 400
+        Axios --> UI : Thông báo lỗi
+
+    else Số lượng hợp lệ
+
+        API -> DB : Tìm Book theo ID\nvà is_active=True
+
+        DB --> API : Thông tin sách
+
+        alt Không tìm thấy sách
+
+            API --> Axios : HTTP 404
+            Axios --> UI : Thông báo lỗi
+
+        else Sách tồn tại
+
+            API -> API : Kiểm tra tồn kho
+
+            alt Không đủ tồn kho
+
+                API --> Axios : HTTP 400
+                Axios --> UI : Thông báo không đủ sách
+
+            else Đủ tồn kho
+
+                API -> DB : Cart.objects.get_or_create(user)
+
+                DB --> API : Cart
+
+                group transaction.atomic()
+
+                    API -> DB : CartItem.objects.get_or_create()
+
+                    DB --> API : CartItem, created
+
+                    alt Sách chưa có trong giỏ
+
+                        note over API, DB
+                            CartItem mới được tạo
+                            với quantity yêu cầu.
+                        end note
+
+                    else Sách đã có trong giỏ
+
+                        API -> API : new_quantity =\nitem.quantity + quantity
+
+                        alt Vượt quá tồn kho
+
+                            API --> Axios : HTTP 400
+                            Axios --> UI : Thông báo lỗi
+
+                        else Số lượng phù hợp
+
+                            API -> DB : Cập nhật quantity
+                            DB --> API : Thành công
+
+                        end
+
+                    end
+
+                end
+
+                opt Thêm hoặc cập nhật thành công
+
+                    API -> Serializer : CartSerializer(cart)
+
+                    Serializer --> API : Dữ liệu giỏ hàng
+
+                    API --> Axios : HTTP 201 Created
+                    Axios --> UI : Dữ liệu giỏ hàng
+
+                    UI --> Customer : Thêm vào giỏ thành công
+
+                end
+
+            end
+
+        end
+
+    end
+
+end
+
+note over API, DB
+    Thêm vào giỏ hàng không trừ tồn kho.
+    Tồn kho chỉ giảm khi tạo đơn hàng.
+end note
+
+@enduml

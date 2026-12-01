@@ -1,0 +1,167 @@
+
+@startuml SD05_Create_Order
+
+title SƠ ĐỒ TUẦN TỰ - ĐẶT HÀNG VÀ MUA NGAY
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Khách hàng" as Customer
+boundary "Checkout.jsx" as UI
+participant "Axios" as Axios
+control "CreateOrderView" as CartAPI
+control "BuyNowView" as BuyAPI
+participant "OrderSerializer" as Serializer
+database "SQLite" as DB
+
+Customer -> UI : Nhập địa chỉ, số điện thoại,\nghi chú và phương thức thanh toán
+
+Customer -> UI : Xác nhận đặt hàng
+
+alt Đặt hàng từ giỏ
+
+    UI -> Axios : POST orders/create/
+
+    Axios -> CartAPI : POST /api/orders/create/\nBearer Access Token
+
+    CartAPI -> CartAPI : Xác thực và kiểm tra dữ liệu
+
+    alt Dữ liệu không hợp lệ
+
+        CartAPI --> Axios : HTTP 400
+
+    else Dữ liệu hợp lệ
+
+        group transaction.atomic()
+
+            CartAPI -> DB : Lấy Cart và CartItem của User
+
+            DB --> CartAPI : Danh sách sản phẩm
+
+            loop Mỗi sản phẩm trong giỏ
+
+                CartAPI -> DB : Lấy Book hiện tại
+                DB --> CartAPI : Giá và tồn kho
+
+                CartAPI -> CartAPI : Kiểm tra is_active\nvà số lượng tồn kho
+
+                CartAPI -> CartAPI : Tính tổng tiền\nprice * quantity
+
+            end
+
+            alt Giỏ trống hoặc sách không hợp lệ
+
+                CartAPI --> Axios : HTTP 400
+
+            else Tất cả sản phẩm hợp lệ
+
+                CartAPI -> DB : Tạo Order\nstatus=PENDING
+
+                DB --> CartAPI : Order ID
+
+                loop Mỗi sản phẩm đặt mua
+
+                    CartAPI -> DB : Tạo OrderItem\nquantity, unit_price
+
+                    CartAPI -> DB : book.stock -= quantity\nbook.save()
+
+                end
+
+                CartAPI -> DB : Tạo Payment\nstatus=PENDING
+
+                CartAPI -> DB : Xóa CartItem trong giỏ
+
+                CartAPI -> Serializer : OrderSerializer(order)
+
+                Serializer --> CartAPI : Dữ liệu đơn hàng
+
+                CartAPI --> Axios : HTTP 201 Created
+
+            end
+
+        end
+
+    end
+
+else Mua ngay
+
+    UI -> Axios : POST orders/buy-now/
+
+    Axios -> BuyAPI : POST /api/orders/buy-now/\nbook, quantity, shipping info
+
+    BuyAPI -> BuyAPI : Xác thực JWT\nBuyNowSerializer.is_valid()
+
+    alt Dữ liệu không hợp lệ
+
+        BuyAPI --> Axios : HTTP 400
+
+    else Dữ liệu hợp lệ
+
+        group transaction.atomic()
+
+            BuyAPI -> DB : Tìm Book đang kinh doanh
+
+            DB --> BuyAPI : Thông tin Book
+
+            BuyAPI -> DB : UPDATE stock = stock - quantity\nWHERE stock >= quantity
+
+            DB --> BuyAPI : Số bản ghi cập nhật
+
+            alt Không đủ tồn kho
+
+                BuyAPI --> Axios : HTTP 400
+
+            else Cập nhật kho thành công
+
+                BuyAPI -> BuyAPI : total = price * quantity
+
+                BuyAPI -> DB : Tạo Order PENDING
+
+                DB --> BuyAPI : Order ID
+
+                BuyAPI -> DB : Tạo OrderItem
+
+                BuyAPI -> DB : Tạo Payment PENDING
+
+                BuyAPI -> Serializer : OrderSerializer(order)
+
+                Serializer --> BuyAPI : Dữ liệu đơn hàng
+
+                BuyAPI --> Axios : HTTP 201 Created
+
+            end
+
+        end
+
+    end
+
+end
+
+Axios --> UI : Kết quả đặt hàng
+
+alt Tạo đơn hàng thành công
+
+    alt Phương thức COD
+
+        UI --> Customer : Đặt hàng thành công
+        UI -> UI : Chuyển sang MyOrders
+
+    else BANK hoặc ONLINE
+
+        UI -> UI : Chuyển sang trang Payment
+        UI --> Customer : Hiển thị thanh toán giả lập
+
+    end
+
+else Tạo đơn hàng thất bại
+
+    UI --> Customer : Hiển thị thông báo lỗi
+
+end
+
+@enduml

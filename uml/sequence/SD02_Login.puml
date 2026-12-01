@@ -1,0 +1,112 @@
+
+@startuml SD02_Login
+
+title SƠ ĐỒ TUẦN TỰ - ĐĂNG NHẬP VÀ XÁC THỰC JWT
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Người dùng" as User
+boundary "Login.jsx" as UI
+control "AuthContext" as Auth
+participant "Axios / api.js" as Axios
+participant "LocalStorage" as Storage
+control "Django REST API" as API
+database "SQLite" as DB
+
+User -> UI : Nhập username và password
+
+UI -> Auth : login(username, password)
+
+Auth -> Storage : clearSession()
+
+Auth -> Axios : POST auth/login/
+
+Axios -> API : POST /api/auth/login/
+
+API -> DB : Truy vấn tài khoản
+DB --> API : Thông tin User
+
+API -> API : Kiểm tra mật khẩu
+
+alt Thông tin đăng nhập không hợp lệ
+
+    API --> Axios : HTTP 401
+    Axios --> Auth : Error
+    Auth -> Storage : clearSession()
+    Auth --> UI : success = false
+    UI --> User : Hiển thị thông báo lỗi
+
+else Đăng nhập hợp lệ
+
+    API -> API : Tạo Access Token\nvà Refresh Token
+
+    API --> Axios : HTTP 200 + JWT
+    Axios --> Auth : access, refresh
+
+    Auth -> Storage : saveTokens(access, refresh)
+
+    Auth -> Axios : GET auth/me/
+
+    Axios -> Storage : Lấy Access Token
+    Storage --> Axios : access_token
+
+    Axios -> API : GET /api/auth/me/\nAuthorization: Bearer token
+
+    API -> API : Xác thực JWT
+    API -> DB : Lấy thông tin User
+    DB --> API : User
+
+    API --> Axios : HTTP 200 + Profile
+    Axios --> Auth : userData
+
+    Auth -> Storage : Lưu thông tin user
+    Auth -> Auth : setUser(userData)
+
+    Auth --> UI : success = true
+    UI --> User : Đăng nhập thành công
+
+end
+
+== Làm mới Access Token ==
+
+opt Request đủ điều kiện retry và nhận HTTP 401
+
+    Axios -> API : Request với Access Token cũ
+    API --> Axios : HTTP 401 Unauthorized
+
+    Axios -> Storage : Lấy Refresh Token
+    Storage --> Axios : refresh_token
+
+    Axios -> API : POST /api/auth/refresh/
+
+    alt Refresh Token hợp lệ
+
+        API --> Axios : Access Token mới
+
+        Axios -> Storage : Lưu Access Token mới
+
+        Axios -> API : Gửi lại request ban đầu
+
+        API --> Axios : Kết quả request
+
+    else Refresh Token bị từ chối (400/401)
+
+        API --> Axios : HTTP 400 hoặc 401
+
+        Axios -> Storage : clearSession()
+
+        Axios -> Auth : Event auth:logout
+
+        Auth -> Auth : setUser(null)
+
+    end
+
+end
+
+@enduml

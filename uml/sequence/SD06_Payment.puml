@@ -1,0 +1,138 @@
+
+@startuml SD06_Payment
+
+title SƠ ĐỒ TUẦN TỰ - THANH TOÁN GIẢ LẬP
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Khách hàng" as Customer
+boundary "Payment.jsx" as UI
+participant "Axios" as Axios
+control "PaymentDetailView" as Detail
+control "SimulatePaymentView" as API
+participant "PaymentSerializer" as Serializer
+database "SQLite" as DB
+
+Customer -> UI : Mở trang thanh toán
+
+UI -> Axios : GET payments/{order_id}/
+
+Axios -> Detail : GET /api/payments/{order_id}/\nBearer Access Token
+
+Detail -> DB : Tìm Payment theo order_id\nvà order.user=request.user
+
+DB --> Detail : Payment
+
+alt Không tìm thấy Payment thuộc User
+
+    Detail --> Axios : HTTP 404
+    Axios --> UI : Thông báo lỗi
+
+else Tìm thấy Payment
+
+    Detail -> Serializer : Serialize Payment
+    Serializer --> Detail : JSON
+
+    Detail --> Axios : HTTP 200
+    Axios --> UI : Thông tin thanh toán
+
+    UI --> Customer : Hiển thị số tiền\nvà phương thức thanh toán
+
+end
+
+== Thực hiện thanh toán giả lập ==
+
+Customer -> UI : Chọn kết quả SUCCESS hoặc FAILED
+
+UI -> Axios : POST payments/{order_id}/simulate/
+
+Axios -> API : POST /api/payments/{order_id}/simulate/\nresult
+
+API -> API : Xác thực JWT\nKiểm tra result
+
+group transaction.atomic()
+
+    API -> DB : Tìm Payment và Order\nthuộc người dùng hiện tại
+
+    DB --> API : Payment, Order
+
+    alt Đơn COD hoặc đã bị hủy
+
+        API --> Axios : HTTP 400
+
+    else Payment đã SUCCESS
+
+        API --> Axios : HTTP 200\nĐã thanh toán trước đó
+
+    else Order không PENDING hoặc\nPayment không PENDING/FAILED
+
+        API --> Axios : HTTP 400
+
+    else Đủ điều kiện thanh toán
+
+        API -> API : Tạo transaction_ref SIM-...
+
+        alt result = SUCCESS
+
+            API -> API : paid_at = thời gian hiện tại
+
+        else result = FAILED
+
+            API -> API : paid_at = null
+
+        end
+
+        API -> DB : Cập nhật Payment có điều kiện\nstatus, transaction_ref, paid_at
+
+        DB --> API : Số bản ghi cập nhật
+
+        API -> DB : payment.refresh_from_db()
+
+        DB --> API : Payment hiện tại
+
+        alt Không cập nhật được
+
+            API --> Axios : HTTP 409 Conflict
+
+        else Cập nhật thành công
+
+            API -> Serializer : Serialize Payment
+            Serializer --> API : Dữ liệu thanh toán
+
+            API --> Axios : HTTP 200 + Payment
+
+        end
+
+    end
+
+end
+
+Axios --> UI : Kết quả thanh toán
+
+alt Payment.status = SUCCESS
+
+    UI --> Customer : Thanh toán giả lập thành công
+
+else Payment.status = FAILED
+
+    UI --> Customer : Thanh toán thất bại\nCho phép thử lại
+
+else Lỗi xử lý
+
+    UI --> Customer : Hiển thị thông báo lỗi
+
+end
+
+note over UI, DB
+    Không kết nối ngân hàng hoặc ví điện tử.
+    Không phát sinh giao dịch tiền thật.
+    Thanh toán thành công không tự xác nhận Order.
+end note
+
+@enduml

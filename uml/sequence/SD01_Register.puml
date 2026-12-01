@@ -1,0 +1,69 @@
+
+@startuml SD01_Register
+
+title SƠ ĐỒ TUẦN TỰ - ĐĂNG KÝ TÀI KHOẢN
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam sequenceArrowColor #475569
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+skinparam responseMessageBelowArrow true
+
+autonumber
+
+actor "Khách vãng lai" as Guest
+boundary "Register.jsx" as UI
+control "AuthContext" as Auth
+control "RegisterView" as API
+participant "RegisterSerializer" as Serializer
+database "SQLite" as DB
+
+Guest -> UI : Mở trang đăng ký
+UI --> Guest : Hiển thị biểu mẫu
+
+Guest -> UI : Nhập thông tin tài khoản
+Guest -> UI : Nhấn đăng ký
+
+UI -> Auth : register(formData)
+
+Auth -> API : POST /api/auth/register/
+
+API -> Serializer : is_valid()
+
+Serializer -> DB : Kiểm tra username và email
+DB --> Serializer : Kết quả kiểm tra
+
+alt Dữ liệu không hợp lệ
+
+    Serializer --> API : ValidationError
+    API --> Auth : HTTP 400
+    Auth --> UI : Thông tin lỗi
+    UI --> Guest : Hiển thị lỗi đăng ký
+
+else Dữ liệu hợp lệ
+
+    Serializer --> API : validated_data
+
+    API -> Serializer : save()
+
+    Serializer -> Serializer : create(validated_data)
+
+    Serializer -> Serializer : create_user()\nBăm mật khẩu, role=CUSTOMER
+
+    Serializer -> DB : Lưu tài khoản mới
+    DB --> Serializer : User
+
+    Serializer --> API : Thông tin tài khoản
+
+    API --> Auth : HTTP 201 Created
+    Auth --> UI : success = true
+
+    UI --> Guest : Thông báo đăng ký thành công
+
+    UI -> UI : Chuyển sang trang đăng nhập
+
+end
+
+@enduml

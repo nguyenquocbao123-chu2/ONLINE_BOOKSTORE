@@ -1,0 +1,137 @@
+
+@startuml SD08_Review
+
+title SƠ ĐỒ TUẦN TỰ - ĐÁNH GIÁ SẢN PHẨM
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam participantBackgroundColor #EFF6FF
+skinparam participantBorderColor #2563EB
+
+autonumber
+
+actor "Khách hàng" as Customer
+boundary "BookReviews.jsx" as UI
+participant "Axios" as Axios
+control "ReviewEligibilityView" as Eligibility
+control "ReviewListCreateView" as API
+participant "ReviewSerializer" as Serializer
+database "SQLite" as DB
+
+Customer -> UI : Mở phần đánh giá sách
+
+UI -> Axios : GET reviews/?book={id}
+
+Axios -> API : GET /api/reviews/?book={id}
+
+API -> DB : Truy vấn đánh giá của sách
+
+DB --> API : Danh sách đánh giá
+
+API --> Axios : HTTP 200
+Axios --> UI : Danh sách đánh giá
+
+UI --> Customer : Hiển thị đánh giá
+
+== Kiểm tra quyền đánh giá ==
+
+UI -> Axios : GET reviews/eligibility/{book_id}/
+
+Axios -> Eligibility : Request với Bearer Token
+
+Eligibility -> DB : Kiểm tra Book đang kinh doanh
+
+DB --> Eligibility : Book
+
+Eligibility -> DB : Kiểm tra OrderItem có\nOrder.status=COMPLETED
+
+DB --> Eligibility : purchased
+
+Eligibility -> DB : Tìm Review theo User và Book
+
+DB --> Eligibility : existing_review
+
+Eligibility -> Eligibility : can_review = purchased\nand existing_review is None
+
+Eligibility --> Axios : HTTP 200\ncan_review, already_reviewed
+
+Axios --> UI : Điều kiện đánh giá
+
+alt Không đủ điều kiện
+
+    UI --> Customer : Thông báo chưa đủ điều kiện\nhoặc đã đánh giá
+
+else Được phép đánh giá
+
+    UI --> Customer : Hiển thị biểu mẫu đánh giá
+
+    Customer -> UI : Chọn số sao và nhập nội dung
+
+    Customer -> UI : Gửi đánh giá
+
+    UI -> Axios : POST reviews/\nbook, rating, comment
+
+    Axios -> API : POST /api/reviews/\nBearer Access Token
+
+    API -> Serializer : is_valid()
+
+    Serializer -> Serializer : Kiểm tra rating từ 1 đến 5\ncomment tối đa 2000 ký tự
+
+    Serializer -> DB : Kiểm tra đơn hàng COMPLETED
+
+    DB --> Serializer : purchased
+
+    Serializer -> DB : Kiểm tra đánh giá trùng
+
+    DB --> Serializer : already_reviewed
+
+    alt Không hợp lệ
+
+        Serializer --> API : ValidationError
+
+        API --> Axios : HTTP 400
+
+        Axios --> UI : Thông báo lỗi
+
+        UI --> Customer : Không thể tạo đánh giá
+
+    else Hợp lệ
+
+        Serializer --> API : validated_data
+
+        group transaction.atomic()
+
+            API -> Serializer : save(user=request.user)
+
+            Serializer -> DB : INSERT Review
+
+            DB --> Serializer : Kết quả lưu
+
+        end
+
+        alt Vi phạm ràng buộc dữ liệu
+
+            API --> Axios : HTTP 400
+
+            Axios --> UI : Thông báo lỗi
+
+        else Tạo đánh giá thành công
+
+            Serializer --> API : Review
+
+            API --> Axios : HTTP 201 Created
+
+            Axios --> UI : Đánh giá mới
+
+            UI --> Customer : Đánh giá thành công
+
+            UI -> Axios : Tải lại danh sách đánh giá\nvà điểm đánh giá tổng hợp
+
+        end
+
+    end
+
+end
+
+@enduml
